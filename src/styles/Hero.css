@@ -1,0 +1,249 @@
+.hero-mesh {
+  background-image:
+    linear-gradient(180deg, rgba(11, 20, 40, 0.58), transparent 34%),
+    radial-gradient(ellipse at 18% 22%, rgba(37, 99, 235, 0.13), transparent 34%),
+    radial-gradient(ellipse at 78% 72%, rgba(124, 58, 237, 0.11), transparent 36%),
+    radial-gradient(ellipse at 65% 18%, rgba(34, 211, 238, 0.07), transparent 30%);
+}
+
+.hero-ambient-orb {
+  animation: hero-ambient-drift 34s ease-in-out infinite alternate;
+}
+
+.hero-ambient-orb--violet {
+  animation-delay: -17s;
+  animation-duration: 40s;
+}
+
+.hero-section:not(.hero-section--in-view) :is(
+  .hero-ambient-orb,
+  .hero-orb,
+  .hero-orbit,
+  .hero-dashboard-float,
+  .hero-indicator-dot,
+  .hero-float
+) {
+  animation-play-state: paused;
+}
+
+.hero-visual-scene {
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(37, 99, 235, 0.14), transparent 52%),
+    linear-gradient(145deg, rgba(11, 20, 40, 0.38), rgba(7, 13, 25, 0.12));
+}
+
+.hero-visual-scene::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+  background-size: 30px 30px;
+  content: "";
+  mask-image: radial-gradient(ellipse at center, #000 8%, transparent 76%);
+}
+
+.hero-visual-scene::after {
+  position: absolute;
+  z-index: -1;
+  inset: 8%;
+  border: 1px solid rgba(148, 163, 184, 0.07);
+  border-radius: 50%;
+  box-shadow:
+    0 0 72px rgba(37, 99, 235, 0.1),
+    inset 0 0 48px rgba(124, 58, 237, 0.055);
+  content: "";
+}
+
+.hero-orb {
+  background:
+    radial-gradient(circle at 34% 30%, rgba(34, 211, 238, 0.42), transparent 12%),
+    radial-gradient(circle at 38% 36%, rgba(37, 99, 235, 0.72), transparent 38%),
+    radial-gradient(circle at 66% 64%, rgba(124, 58, 237, 0.62), transparent 46%),
+    radial-gradient(circle at 50% 50%, rgba(30, 64, 175, 0.62), rgba(30, 41, 90, 0.1) 67%, transparent 72%);
+  opacity: 0.74;
+  animation: hero-orb-breathe 8s ease-in-out infinite;
+}
+
+.hero-orbit {
+  animation: hero-orbit-turn 54s linear infinite;
+}
+
+.hero-glass-panel {
+  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.045), transparent 54%);
+  transition:
+    border-color 220ms ease,
+    background-color 220ms ease;
+}
+
+.hero-dashboard-float {
+  animation: hero-dashboard-float 9s ease-in-out infinite;
+}
+
+.hero-indicator-dot {
+  animation: hero-indicator-breathe 4.2s ease-in-out infinite;
+}
+
+.hero-float {
+  animation: hero-float 7s ease-in-out infinite;
+  transition:
+    border-color 220ms ease,
+    background-color 220ms ease;
+}
+
+@media (hover: hover) {
+  .hero-glass-panel:hover,
+  .hero-float:hover {
+    border-color: rgba(148, 163, 184, 0.24);
+  }
+}
+
+.hero-gradient-text {
+  width: fit-content;
+  max-width: 100%;
+  color: #a5b4fc;
+  background-image: linear-gradient(
+    112deg,
+    #60a5fa 0%,
+    #2563eb 34%,
+    #7c3aed 70%,
+    #22d3ee 100%
+  );
+  background-size: 220% 220%;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: hero-enter 760ms cubic-bezier(0.2, 0.7, 0.2, 1) 320ms both;
+}
+
+.hero-heading-reveal--first {
+  opacity: 0;
+  animation: hero-enter 760ms cubic-bezier(0.2, 0.7, 0.2, 1) 180ms both;
+}
+
+.hero-enter {
+  opacity: 0;
+  animation: hero-enter 760ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+.hero-enter--1 {
+  animation-delay: 80ms;
+}
+
+.hero-enter--3 {
+  animation-delay: 500ms;
+}
+
+.hero-enter--4 {
+  animation-delay: 650ms;
+}
+
+.hero-float--slow {
+  animation-delay: -2.8s;
+  animation-duration: 8.5s;
+}
+
+@keyframes hero-ambient-drift {
+  0%,
+  100% {
+    opacity: 0.68;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  50% {
+    opacity: 0.9;
+    transform: translate3d(18px, -12px, 0) scale(1.05);
+  }
+}
+
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hero-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes hero-orb-breathe {
+  0%,
+  100% {
+    opacity: 0.68;
+    transform: translate3d(-50%, -50%, 0) scale(0.98);
+  }
+
+  50% {
+    opacity: 0.86;
+    transform: translate3d(-50%, -50%, 0) scale(1.02);
+  }
+}
+
+@keyframes hero-dashboard-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+@keyframes hero-indicator-breathe {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes hero-orbit-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-mesh,
+  .hero-ambient-orb,
+  .hero-orb,
+  .hero-orbit,
+  .hero-gradient-text,
+  .hero-heading-reveal--first,
+  .hero-enter,
+  .hero-dashboard-float,
+  .hero-indicator-dot,
+  .hero-float {
+    animation: none;
+  }
+
+  .hero-enter,
+  .hero-heading-reveal--first,
+  .hero-gradient-text {
+    opacity: 1;
+    transform: none;
+  }
+
+  .hero-glass-panel,
+  .hero-float {
+    transition: none;
+  }
+}

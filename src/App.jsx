@@ -1,20 +1,29 @@
+import Navbar from "./components/layout/Navbar";
+import Footer from "./components/layout/Footer";
+import About from "./pages/About";
+import Contact from "./pages/Contact";
+import Home from "./pages/Home";
+import Process from "./pages/Process";
+import Projects from "./pages/Projects";
+import Services from "./pages/Services";
+import { Route, Routes } from "react-router-dom";
+
 function App() {
   return (
-    <main className="min-h-screen bg-[#050810] flex items-center justify-center">
-      <div className="text-center space-y-4">
-        <h1 className="text-5xl font-bold text-white">
-          Eneblur Consulting
-        </h1>
-
-        <p className="text-lg text-blue-400">
-          Building Digital Experiences.
-        </p>
-
-        <button className="rounded-full bg-blue-600 px-8 py-3 text-white hover:bg-blue-500 transition-colors">
-          Get Started
-        </button>
-      </div>
-    </main>
+    <div className="min-h-screen w-full bg-[#070d19]">
+      <Navbar />
+      <main className="min-h-[calc(100svh-7rem)]">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/services" element={<Services />} />
+          <Route path="/projects" element={<Projects />} />
+          <Route path="/process" element={<Process />} />
+          <Route path="/contact" element={<Contact />} />
+        </Routes>
+      </main>
+      <Footer />
+    </div>
   )
 }
 
