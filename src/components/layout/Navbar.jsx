@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import eneblurLogo from "../../assets/logos/Eneblur-logo.png";
+import eneblurLogo from "../../assets/logos/Eneblur-logo-176.png";
 import "../../styles/Navbar.css";
 
 const navigationLinks = [

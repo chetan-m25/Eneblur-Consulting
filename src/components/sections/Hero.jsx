@@ -1,25 +1,28 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import "../../styles/Hero.css";
 
 function Hero() {
   const sectionRef = useRef(null);
-  const [isInView, setIsInView] = useState(
-    () => typeof IntersectionObserver === "undefined",
-  );
 
   useEffect(() => {
     const section = sectionRef.current;
 
-    if (!section || typeof IntersectionObserver === "undefined") {
+    if (!section) {
       return undefined;
     }
 
+    if (typeof IntersectionObserver === "undefined") {
+      section.classList.add("hero-section--in-view");
+      return undefined;
+    }
+
+    // Let CSS pause ambient animations offscreen without rerendering React.
     const observer = new IntersectionObserver(
       ([entry]) => {
-        const nextIsInView = entry.isIntersecting;
-        setIsInView((current) =>
-          current === nextIsInView ? current : nextIsInView,
+        section.classList.toggle(
+          "hero-section--in-view",
+          entry.isIntersecting,
         );
       },
       { threshold: 0.08 },
@@ -35,7 +38,9 @@ function Hero() {
       id="home"
       aria-labelledby="hero-heading"
       className={`hero-section relative isolate min-h-[calc(100svh-4rem)] overflow-hidden bg-[#070d19] text-[#f8fafc] lg:min-h-[calc(100svh-4.75rem)]${
-        isInView ? " hero-section--in-view" : ""
+        typeof IntersectionObserver === "undefined"
+          ? " hero-section--in-view"
+          : ""
       }`}
     >
       <div
@@ -53,30 +58,31 @@ function Hero() {
 
       <div className="mx-auto grid min-h-[calc(100svh-4rem)] max-w-7xl grid-cols-1 items-center gap-10 px-4 py-14 sm:px-6 sm:py-16 md:gap-12 lg:min-h-[calc(100svh-4.75rem)] lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:px-8 lg:py-12">
         <div className="relative z-10 mx-auto w-full max-w-2xl lg:mx-0">
-          <div className="hero-enter hero-enter--1 inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.035] px-3.5 py-2 text-[0.68rem] font-semibold tracking-[0.18em] text-cyan-100/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-sm sm:text-xs">
+          <div className="hero-enter hero-enter--1 inline-flex w-fit max-w-full items-center gap-2.5 rounded-2xl border border-white/10 bg-white/[0.035] px-3.5 py-2 text-[0.68rem] font-semibold leading-5 tracking-[0.08em] text-cyan-100/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-sm sm:text-xs">
             <span className="relative flex h-2 w-2" aria-hidden="true">
               <span className="absolute inline-flex h-full w-full rounded-full bg-[#22d3ee]/60 blur-[3px]" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-[#22d3ee]" />
             </span>
-            CREATIVE DIGITAL AGENCY
+            <span className="min-w-0">
+              Designing Digital Success for Startups and Enterprises
+            </span>
           </div>
 
           <h1
             id="hero-heading"
-            className="mt-7 max-w-[15ch] text-[clamp(2.125rem,4.7vw,4.25rem)] font-semibold leading-[1.08] tracking-[-0.045em] text-[#f8fafc] sm:mt-8 sm:text-[clamp(2.5rem,4.7vw,4.25rem)]"
+            className="mt-7 max-w-[18ch] text-[clamp(2.125rem,4.7vw,4.25rem)] font-semibold leading-[1.08] tracking-[-0.045em] text-[#f8fafc] sm:mt-8 sm:text-[clamp(2.5rem,4.7vw,4.25rem)]"
           >
             <span className="hero-heading-reveal hero-heading-reveal--first block">
-              Digital experiences that
-            </span>
+              Build a Stronger
+            </span>{" "}
             <span className="hero-gradient-text block">
-              move your business forward.
+              Digital Presence.
             </span>
           </h1>
 
           <p className="hero-enter hero-enter--3 mt-6 max-w-xl text-base leading-7 text-[#94a3b8] sm:mt-7 sm:text-[17px] sm:leading-7">
-            We transform ideas into powerful digital experiences through
-            innovative web development, creative design and result-driven
-            digital solutions.
+            From professional websites to digital marketing and creative
+            communication, we help businesses bring their ideas to life.
           </p>
 
           <div className="hero-enter hero-enter--4 mt-8 flex flex-col gap-3 min-[430px]:flex-row sm:mt-9">
@@ -101,10 +107,10 @@ function Hero() {
               </svg>
             </Link>
             <Link
-              to="/contact"
+              to="/projects"
               className="group inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full border border-white/15 bg-white/[0.035] px-6 text-sm font-semibold text-[#f8fafc] backdrop-blur-sm transition duration-200 hover:border-cyan-200/30 hover:bg-white/[0.065] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#070d19] motion-reduce:transition-none min-[430px]:w-auto"
             >
-              Let&apos;s Talk
+              View Our Work
               <svg
                 aria-hidden="true"
                 viewBox="0 0 20 20"
@@ -210,10 +216,10 @@ function Hero() {
                 </div>
 
                 <h2 className="mt-4 text-lg font-medium tracking-[-0.04em] text-white sm:mt-5 sm:text-xl">
-                  Ideas into impact
+                  Web &amp; digital marketing
                 </h2>
                 <p className="mt-1 text-[0.68rem] leading-5 text-slate-400 sm:text-xs">
-                  Thoughtful design meets purposeful technology.
+                  Design, visibility and creative communication.
                 </p>
 
                 <div
@@ -231,9 +237,9 @@ function Hero() {
                 </div>
 
                 <div className="mt-3 flex items-center justify-between gap-2 text-[0.54rem] font-medium tracking-[0.12em] text-slate-500 sm:text-[0.6rem]">
-                  <span>DESIGN</span>
+                  <span>WEBSITES</span>
                   <span className="h-px flex-1 bg-gradient-to-r from-blue-300/30 via-violet-300/30 to-transparent" />
-                  <span>TECHNOLOGY</span>
+                  <span>MARKETING</span>
                 </div>
               </div>
             </div>

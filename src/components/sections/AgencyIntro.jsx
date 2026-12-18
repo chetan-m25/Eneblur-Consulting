@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import "../../styles/AgencyIntro.css";
 
@@ -111,16 +111,88 @@ function resetOrbPointerStyles(element) {
 
 function AgencyIntro() {
   const sectionRef = useRef(null);
+  const statsRef = useRef(null);
   const pointerFrameRef = useRef(null);
   const pointerCoordinatesRef = useRef({ x: 0, y: 0 });
   const pointerElementRef = useRef(null);
   const prefersReducedMotionRef = useRef(false);
-  const [hasEntered, setHasEntered] = useState(
-    () => typeof IntersectionObserver === "undefined",
-  );
-  const [isInView, setIsInView] = useState(
-    () => typeof IntersectionObserver === "undefined",
-  );
+
+  useLayoutEffect(() => {
+    const stats = statsRef.current;
+    if (!stats) return undefined;
+
+    const counters = Array.from(
+      stats.querySelectorAll("[data-count-target]"),
+    );
+    const showFinalValues = () => {
+      counters.forEach((counter) => {
+        counter.textContent = counter.dataset.countTarget;
+      });
+    };
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    if (motionQuery.matches || typeof IntersectionObserver === "undefined") {
+      showFinalValues();
+      return undefined;
+    }
+
+    let animationFrame = null;
+    let hasStarted = false;
+    let hasFinished = false;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || hasStarted) return;
+
+      hasStarted = true;
+      observer.disconnect();
+      const startTime = performance.now();
+
+      // Update text nodes directly so each animation frame avoids a React render.
+      function updateCounters(timestamp) {
+        const progress = Math.min((timestamp - startTime) / 2000, 1);
+        const easedProgress = 1 - (1 - progress) ** 3;
+
+        counters.forEach((counter) => {
+          const target = Number(counter.dataset.countTarget);
+          counter.textContent = String(Math.round(target * easedProgress));
+        });
+
+        if (progress < 1 && !hasFinished) {
+          animationFrame = window.requestAnimationFrame(updateCounters);
+          return;
+        }
+
+        hasFinished = true;
+        animationFrame = null;
+        showFinalValues();
+      }
+
+      animationFrame = window.requestAnimationFrame(updateCounters);
+    }, { threshold: 0.2 });
+
+    function handleMotionPreferenceChange(event) {
+      if (!event.matches || hasFinished) return;
+
+      hasFinished = true;
+      observer.disconnect();
+      if (animationFrame !== null) {
+        window.cancelAnimationFrame(animationFrame);
+        animationFrame = null;
+      }
+      showFinalValues();
+    }
+
+    motionQuery.addEventListener("change", handleMotionPreferenceChange);
+    observer.observe(stats);
+
+    return () => {
+      observer.disconnect();
+      motionQuery.removeEventListener("change", handleMotionPreferenceChange);
+      if (animationFrame !== null) {
+        window.cancelAnimationFrame(animationFrame);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -143,22 +215,31 @@ function AgencyIntro() {
 
     motionQuery.addEventListener("change", handleMotionPreferenceChange);
 
+    let hasEntered = false;
     const observer =
       section && typeof IntersectionObserver !== "undefined"
         ? new IntersectionObserver(
             ([entry]) => {
-              if (entry.isIntersecting) {
-                setHasEntered(true);
-              }
-              setIsInView((current) =>
-                current === entry.isIntersecting
-                  ? current
-                  : entry.isIntersecting,
+              section.classList.toggle(
+                "agency-intro--in-view",
+                entry.isIntersecting,
               );
+
+              if (entry.isIntersecting && !hasEntered) {
+                hasEntered = true;
+                section.classList.add("agency-intro--visible");
+              }
             },
             { threshold: 0.18 },
           )
         : null;
+
+    if (section && !observer) {
+      section.classList.add(
+        "agency-intro--visible",
+        "agency-intro--in-view",
+      );
+    }
 
     observer?.observe(section);
     return () => {
@@ -184,6 +265,7 @@ function AgencyIntro() {
       return;
     }
 
+    // Coalesce pointer events and write visual properties once per frame.
     pointerFrameRef.current = window.requestAnimationFrame(() => {
       pointerFrameRef.current = null;
       const element = pointerElementRef.current;
@@ -236,8 +318,10 @@ function AgencyIntro() {
     <section
       ref={sectionRef}
       aria-labelledby="agency-intro-heading"
-      className={`agency-intro${hasEntered ? " agency-intro--visible" : ""}${
-        isInView ? " agency-intro--in-view" : ""
+      className={`agency-intro${
+        typeof IntersectionObserver === "undefined"
+          ? " agency-intro--visible agency-intro--in-view"
+          : ""
       }`}
     >
       <div aria-hidden="true" className="agency-intro__backdrop" />
@@ -321,29 +405,32 @@ function AgencyIntro() {
 
         <div className="agency-intro__content">
           <p className="agency-intro__reveal agency-intro__eyebrow">
-            WHO WE ARE
+            HUBBALLI-BASED · 10+ YEARS OF EXPERIENCE
           </p>
 
           <h2
             id="agency-intro-heading"
             className="agency-intro__reveal agency-intro__heading"
           >
-            We make technology feel{" "}
-            <span className="agency-intro__gradient">more human.</span>
+            Web Development &amp; Digital Marketing,{" "}
+            <span className="agency-intro__gradient">
+              Built Around Your Business.
+            </span>
           </h2>
 
           <p className="agency-intro__reveal agency-intro__description">
-            At Eneblur Consulting, we bring creative thinking and modern
-            technology together to help businesses build meaningful digital
-            experiences. From thoughtful design to reliable development, we
-            turn ideas into solutions that make a difference.
+            Eneblur Consulting helps businesses strengthen their digital
+            presence through website development, digital marketing and
+            creative communication. Its services bring together practical
+            technology, thoughtful design and digital marketing solutions to
+            help businesses connect with their audiences.
           </p>
 
           <Link
             to="/about"
             className="agency-intro__reveal agency-intro__cta agency-cta"
           >
-            Discover Our Story
+            Learn More About Eneblur
             <svg
               aria-hidden="true"
               viewBox="0 0 20 20"
@@ -361,6 +448,36 @@ function AgencyIntro() {
           </Link>
         </div>
       </div>
+      <ul
+        ref={statsRef}
+        className="agency-intro__stats"
+        aria-label="Eneblur company statistics"
+      >
+        <li className="agency-intro__stat">
+          <strong aria-label="80+">
+            <span aria-hidden="true" data-count-target="80">0</span>+
+          </strong>
+          <span>Websites Designed</span>
+        </li>
+        <li className="agency-intro__stat">
+          <strong aria-label="40+">
+            <span aria-hidden="true" data-count-target="40">0</span>+
+          </strong>
+          <span>Social Media Accounts</span>
+        </li>
+        <li className="agency-intro__stat">
+          <strong aria-label="₹5L">
+            ₹<span aria-hidden="true" data-count-target="5">0</span>L
+          </strong>
+          <span>Ads Managed</span>
+        </li>
+        <li className="agency-intro__stat">
+          <strong aria-label="40+">
+            <span aria-hidden="true" data-count-target="40">0</span>+
+          </strong>
+          <span>SEO &amp; GMB Clients</span>
+        </li>
+      </ul>
     </section>
   );
 }
