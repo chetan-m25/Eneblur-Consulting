@@ -4,6 +4,15 @@
     radial-gradient(ellipse at 18% 22%, rgba(37, 99, 235, 0.13), transparent 34%),
     radial-gradient(ellipse at 78% 72%, rgba(124, 58, 237, 0.11), transparent 36%),
     radial-gradient(ellipse at 65% 18%, rgba(34, 211, 238, 0.07), transparent 30%);
+  mask-image: linear-gradient(to bottom, transparent, #000 70px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 70px);
+}
+
+@media (min-width: 1024px) {
+  .hero-mesh {
+    mask-image: linear-gradient(to bottom, transparent, #000 76px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 76px);
+  }
 }
 
 .hero-ambient-orb {
