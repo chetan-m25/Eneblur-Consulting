@@ -1,18 +1,27 @@
-.hero-mesh {
-  background-image:
-    linear-gradient(180deg, rgba(11, 20, 40, 0.58), transparent 34%),
-    radial-gradient(ellipse at 18% 22%, rgba(37, 99, 235, 0.13), transparent 34%),
-    radial-gradient(ellipse at 78% 72%, rgba(124, 58, 237, 0.11), transparent 36%),
-    radial-gradient(ellipse at 65% 18%, rgba(34, 211, 238, 0.07), transparent 30%);
-  mask-image: linear-gradient(to bottom, transparent, #000 70px);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 70px);
+.hero-section {
+  background: linear-gradient(
+    135deg,
+    #f3f1fb 0%,
+    #eaeefc 52%,
+    #e4ecfc 100%
+  );
+  color: var(--agency-text-dark);
 }
 
-@media (min-width: 1024px) {
-  .hero-mesh {
-    mask-image: linear-gradient(to bottom, transparent, #000 76px);
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 76px);
-  }
+.hero-section h1 {
+  color: var(--agency-text-dark);
+}
+
+.hero-section p {
+  color: #464e6e;
+}
+
+.hero-mesh {
+  background-image:
+    radial-gradient(ellipse at 12% 18%, rgba(56, 104, 245, 0.13), transparent 44%),
+    radial-gradient(ellipse at 82% 62%, rgba(145, 56, 232, 0.11), transparent 46%),
+    radial-gradient(ellipse at 68% 16%, rgba(53, 201, 220, 0.11), transparent 36%),
+    radial-gradient(ellipse at 36% 86%, rgba(145, 56, 232, 0.065), transparent 40%);
 }
 
 .hero-ambient-orb {
@@ -28,6 +37,7 @@
   .hero-ambient-orb,
   .hero-orb,
   .hero-orbit,
+  .hero-particle,
   .hero-dashboard-float,
   .hero-indicator-dot,
   .hero-float
@@ -38,8 +48,14 @@
 .hero-visual-scene {
   isolation: isolate;
   background:
-    radial-gradient(ellipse at 50% 50%, rgba(37, 99, 235, 0.14), transparent 52%),
-    linear-gradient(145deg, rgba(11, 20, 40, 0.38), rgba(7, 13, 25, 0.12));
+    radial-gradient(ellipse at 24% 22%, rgba(56, 104, 245, 0.11), transparent 48%),
+    radial-gradient(ellipse at 80% 78%, rgba(145, 56, 232, 0.1), transparent 50%),
+    radial-gradient(ellipse at 66% 16%, rgba(53, 201, 220, 0.1), transparent 38%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.66) 0%, rgba(235, 236, 252, 0.48) 100%);
+  border: 1px solid rgba(100, 160, 255, 0.2);
+  box-shadow:
+    0 24px 60px rgba(16, 21, 43, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
 }
 
 .hero-visual-scene::before {
@@ -47,31 +63,31 @@
   z-index: -1;
   inset: 0;
   background-image:
-    linear-gradient(rgba(148, 163, 184, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+    linear-gradient(rgba(56, 104, 245, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 104, 245, 0.055) 1px, transparent 1px);
   background-size: 30px 30px;
   content: "";
-  mask-image: radial-gradient(ellipse at center, #000 8%, transparent 76%);
+  mask-image: radial-gradient(ellipse at center, #000 12%, transparent 76%);
 }
 
 .hero-visual-scene::after {
   position: absolute;
   z-index: -1;
   inset: 8%;
-  border: 1px solid rgba(148, 163, 184, 0.07);
+  border: 1px solid rgba(56, 104, 245, 0.12);
   border-radius: 50%;
   box-shadow:
-    0 0 72px rgba(37, 99, 235, 0.1),
-    inset 0 0 48px rgba(124, 58, 237, 0.055);
+    0 0 44px rgba(56, 104, 245, 0.06),
+    inset 0 0 34px rgba(145, 56, 232, 0.045);
   content: "";
 }
 
 .hero-orb {
   background:
-    radial-gradient(circle at 34% 30%, rgba(34, 211, 238, 0.42), transparent 12%),
-    radial-gradient(circle at 38% 36%, rgba(37, 99, 235, 0.72), transparent 38%),
-    radial-gradient(circle at 66% 64%, rgba(124, 58, 237, 0.62), transparent 46%),
-    radial-gradient(circle at 50% 50%, rgba(30, 64, 175, 0.62), rgba(30, 41, 90, 0.1) 67%, transparent 72%);
+    radial-gradient(circle at 34% 30%, rgba(53, 201, 220, 0.3), transparent 24%),
+    radial-gradient(circle at 38% 36%, rgba(56, 104, 245, 0.36), transparent 46%),
+    radial-gradient(circle at 66% 64%, rgba(145, 56, 232, 0.3), transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(239, 237, 250, 0.58), rgba(247, 246, 252, 0.08) 68%, transparent 74%);
   opacity: 0.74;
   animation: hero-orb-breathe 8s ease-in-out infinite;
 }
@@ -80,11 +96,24 @@
   animation: hero-orbit-turn 54s linear infinite;
 }
 
+.hero-particle {
+  animation: hero-particle-pulse 3.8s ease-in-out infinite;
+}
+
+.hero-particle--delayed {
+  animation-delay: -1.9s;
+}
+
 .hero-glass-panel {
-  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.045), transparent 54%);
+  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.8), rgba(243, 241, 251, 0.62));
   transition:
     border-color 220ms ease,
+    box-shadow 220ms ease,
     background-color 220ms ease;
+}
+
+.hero-visual-scene p {
+  color: #50597a;
 }
 
 .hero-dashboard-float {
@@ -99,53 +128,72 @@
   animation: hero-float 7s ease-in-out infinite;
   transition:
     border-color 220ms ease,
+    box-shadow 220ms ease,
     background-color 220ms ease;
+}
+
+.hero-section .hero-enter--1,
+.hero-section .hero-float {
+  border: 1px solid rgba(100, 160, 255, 0.28);
+}
+
+.hero-primary-cta:hover {
+  box-shadow: 0 12px 28px rgba(56, 104, 245, 0.26);
+}
+
+.hero-primary-cta:focus-visible {
+  outline: 2px solid var(--agency-blue);
+  outline-offset: 3px;
 }
 
 @media (hover: hover) {
   .hero-glass-panel:hover,
   .hero-float:hover {
-    border-color: rgba(148, 163, 184, 0.24);
+    border-color: rgba(56, 104, 245, 0.36);
   }
 }
 
 .hero-gradient-text {
   width: fit-content;
   max-width: 100%;
-  color: #a5b4fc;
+  color: var(--agency-blue);
   background-image: linear-gradient(
     112deg,
-    #60a5fa 0%,
-    #2563eb 34%,
-    #7c3aed 70%,
-    #22d3ee 100%
+    var(--agency-violet) 0%,
+    var(--agency-blue) 56%,
+    #1298b2 100%
   );
-  background-size: 220% 220%;
+  background-size: 200% 200%;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: hero-enter 760ms cubic-bezier(0.2, 0.7, 0.2, 1) 320ms both;
+  animation: hero-enter 760ms cubic-bezier(0.2, 0.7, 0.2, 1) 280ms both;
 }
 
 .hero-heading-reveal--first {
   opacity: 0;
-  animation: hero-enter 760ms cubic-bezier(0.2, 0.7, 0.2, 1) 180ms both;
+  animation: hero-enter 760ms cubic-bezier(0.2, 0.7, 0.2, 1) 160ms both;
 }
 
 .hero-enter {
   opacity: 0;
-  animation: hero-enter 760ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  animation: hero-enter 720ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
 }
 
 .hero-enter--1 {
-  animation-delay: 80ms;
+  animation-delay: 60ms;
 }
 
 .hero-enter--3 {
-  animation-delay: 500ms;
+  animation-delay: 420ms;
 }
 
 .hero-enter--4 {
-  animation-delay: 650ms;
+  animation-delay: 540ms;
+}
+
+.hero-visual-enter {
+  opacity: 0;
+  animation: hero-visual-enter 880ms cubic-bezier(0.2, 0.7, 0.2, 1) 300ms forwards;
 }
 
 .hero-float--slow {
@@ -156,12 +204,12 @@
 @keyframes hero-ambient-drift {
   0%,
   100% {
-    opacity: 0.68;
+    opacity: 0.72;
     transform: translate3d(0, 0, 0) scale(1);
   }
 
   50% {
-    opacity: 0.9;
+    opacity: 0.94;
     transform: translate3d(18px, -12px, 0) scale(1.05);
   }
 }
@@ -175,6 +223,18 @@
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hero-visual-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
@@ -192,12 +252,12 @@
 @keyframes hero-orb-breathe {
   0%,
   100% {
-    opacity: 0.68;
+    opacity: 0.7;
     transform: translate3d(-50%, -50%, 0) scale(0.98);
   }
 
   50% {
-    opacity: 0.86;
+    opacity: 0.88;
     transform: translate3d(-50%, -50%, 0) scale(1.02);
   }
 }
@@ -216,11 +276,24 @@
 @keyframes hero-indicator-breathe {
   0%,
   100% {
-    opacity: 0.72;
+    opacity: 0.68;
   }
 
   50% {
     opacity: 1;
+  }
+}
+
+@keyframes hero-particle-pulse {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(0.9);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.22);
   }
 }
 
@@ -235,9 +308,11 @@
   .hero-ambient-orb,
   .hero-orb,
   .hero-orbit,
+  .hero-particle,
   .hero-gradient-text,
   .hero-heading-reveal--first,
   .hero-enter,
+  .hero-visual-enter,
   .hero-dashboard-float,
   .hero-indicator-dot,
   .hero-float {
@@ -245,6 +320,7 @@
   }
 
   .hero-enter,
+  .hero-visual-enter,
   .hero-heading-reveal--first,
   .hero-gradient-text {
     opacity: 1;
@@ -252,7 +328,13 @@
   }
 
   .hero-glass-panel,
-  .hero-float {
+  .hero-float,
+  .hero-primary-cta,
+  .hero-secondary-cta {
     transition: none;
+  }
+
+  .hero-secondary-cta:hover {
+    transform: none;
   }
 }

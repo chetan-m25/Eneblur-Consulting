@@ -10,7 +10,7 @@ import { Route, Routes } from "react-router-dom";
 
 function App() {
   return (
-    <div className="min-h-screen w-full bg-[#070d19]">
+    <div className="min-h-screen w-full bg-[#10152b]">
       <Navbar />
       <main className="min-h-[calc(100svh-7rem)]">
         <Routes>

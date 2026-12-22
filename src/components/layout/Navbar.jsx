@@ -20,7 +20,7 @@ const companyLinks = [
 ];
 
 const linkStyles =
-  "site-navbar__link rounded-md px-2.5 py-2 text-sm font-medium text-[#94a3b8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#070d19] motion-reduce:transition-none";
+  "site-navbar__link rounded-md px-2.5 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3868f5] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f7f6fc] motion-reduce:transition-none";
 
 const ctaStyles =
   "group agency-cta inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold text-[#f8fafc] sm:px-5";
@@ -205,7 +205,7 @@ function Navbar() {
             width="40"
             height="37"
           />
-          <span className="whitespace-nowrap text-lg font-semibold tracking-tight text-white sm:text-xl">
+          <span className="whitespace-nowrap text-lg font-semibold tracking-tight text-[#171a35] sm:text-xl">
             Eneblur Consulting
           </span>
         </Link>

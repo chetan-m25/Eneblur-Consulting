@@ -1,6 +1,10 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import "../../styles/HomeSections.css";
+
+gsap.registerPlugin(ScrollTrigger);
 
 function Icon({ children, className = "" }) {
   return (
@@ -230,6 +234,87 @@ const projects = [
 ];
 
 export function FeaturedProjects() {
+  const gridRef = useRef(null);
+  const dotsRef = useRef(null);
+
+  useEffect(() => {
+    const grid = gridRef.current;
+    const dotsWrap = dotsRef.current;
+    if (!grid || !dotsWrap) return undefined;
+
+    const cards = Array.from(grid.querySelectorAll(".project-card"));
+    const dots = Array.from(dotsWrap.querySelectorAll(".projects-carousel-dot"));
+    if (!cards.length || !dots.length) return undefined;
+
+    let activeIndex = 0;
+    let rafId = null;
+
+    const setActiveDot = (index) => {
+      if (index === activeIndex) return;
+      activeIndex = index;
+      dots.forEach((dot, i) => {
+        const isActive = i === index;
+        dot.classList.toggle("is-active", isActive);
+        dot.setAttribute("aria-current", isActive ? "true" : "false");
+      });
+    };
+
+    const updateActiveFromScroll = () => {
+      rafId = null;
+      const scrollLeft = grid.scrollLeft;
+      const firstOffset = cards[0].offsetLeft;
+      let closest = 0;
+      let minDist = Infinity;
+
+      cards.forEach((card, i) => {
+        const dist = Math.abs(card.offsetLeft - firstOffset - scrollLeft);
+        if (dist < minDist) {
+          minDist = dist;
+          closest = i;
+        }
+      });
+
+      setActiveDot(closest);
+    };
+
+    const handleScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateActiveFromScroll);
+    };
+
+    // Initialize first indicator state
+    dots.forEach((dot, i) => {
+      dot.classList.toggle("is-active", i === 0);
+      dot.setAttribute("aria-current", i === 0 ? "true" : "false");
+    });
+
+    grid.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+      grid.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
+  const scrollToProject = (index) => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    const cards = grid.querySelectorAll(".project-card");
+    const target = cards[index];
+    if (!target) return;
+
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const firstOffset = cards[0].offsetLeft;
+
+    grid.scrollTo({
+      left: target.offsetLeft - firstOffset,
+      behavior: prefersReduced ? "auto" : "smooth",
+    });
+  };
+
   return (
     <RevealSection className="projects-section" label="Featured projects">
       <div className="home-section__inner">
@@ -250,7 +335,11 @@ export function FeaturedProjects() {
             SELECTED CLIENT WORK <span>01 — 06</span>
           </span>
         </div>
-        <div className="projects-grid" aria-labelledby="projects-heading">
+        <div
+          ref={gridRef}
+          className="projects-grid"
+          aria-labelledby="projects-heading"
+        >
           {projects.map(
             ({ title, category, description, image, url }, index) => (
               <article
@@ -300,6 +389,24 @@ export function FeaturedProjects() {
               </article>
             ),
           )}
+        </div>
+        <div className="projects-carousel-controls">
+          <div
+            ref={dotsRef}
+            className="projects-carousel-dots"
+            role="group"
+            aria-label="Project slides"
+          >
+            {projects.map(({ title }, index) => (
+              <button
+                key={title}
+                type="button"
+                className="projects-carousel-dot"
+                aria-label={`View project ${index + 1}: ${title}`}
+                onClick={() => scrollToProject(index)}
+              />
+            ))}
+          </div>
         </div>
         <div className="projects-section__action" data-reveal>
           <Link to="/projects" className="home-outline-cta">
@@ -367,7 +474,249 @@ const processStages = [
   },
 ];
 
+function RocketIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09Z" />
+      <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2Z" />
+      <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" />
+      <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
+    </svg>
+  );
+}
+
+const stageAccents = [
+  { color: "#35c9dc", border: "rgba(53, 201, 220, 0.78)" }, // 01 cyan
+  { color: "#a855f7", border: "rgba(168, 85, 247, 0.78)" }, // 02 violet
+  { color: "#3868f5", border: "rgba(56, 104, 245, 0.82)" }, // 03 electric blue
+  { color: "#2dd4bf", border: "rgba(45, 212, 191, 0.78)" }, // 04 cyan/teal
+  { color: "#7c6cf6", border: "rgba(124, 108, 246, 0.82)" }, // 05 violet/blue
+];
+
 export function OurProcess() {
+  const timelineWrapRef = useRef(null);
+
+  useEffect(() => {
+    const wrap = timelineWrapRef.current;
+    if (!wrap) return undefined;
+
+    const mm = gsap.matchMedia();
+
+    mm.add(
+      {
+        isReduced: "(prefers-reduced-motion: reduce)",
+        isMotion: "(prefers-reduced-motion: no-preference)",
+      },
+      (context) => {
+        const { isReduced } = context.conditions;
+        const fill = wrap.querySelector(".process-rail__fill");
+        const rocket = wrap.querySelector(".process-rail__rocket");
+        const stages = Array.from(wrap.querySelectorAll(".process-stage"));
+
+        if (isReduced) {
+          gsap.set(fill, { scaleY: 1 });
+          gsap.set(rocket, { y: () => wrap.offsetHeight, opacity: 1 });
+          stages.forEach((stage, index) => {
+            const accent = stageAccents[index] || stageAccents[0];
+            gsap.set(stage.querySelector(".process-stage__dot"), {
+              borderColor: accent.border,
+              scale: 1,
+            });
+            gsap.set(stage.querySelector(".process-stage__dot-core"), {
+              opacity: 1,
+              scale: 1,
+            });
+            gsap.set(stage.querySelector(".process-stage__dot-glow"), {
+              opacity: 0.85,
+              scale: 1,
+            });
+            gsap.set(stage.querySelector(".process-stage__connector-fill"), {
+              scaleX: 1,
+              opacity: 1,
+            });
+            gsap.set(stage.querySelector(".process-card"), {
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              borderColor: "rgba(100, 160, 255, 0.3)",
+            });
+            gsap.set(stage.querySelector(".process-card__number"), {
+              color: accent.color,
+            });
+          });
+          return undefined;
+        }
+
+        const getDotRatio = (dot) => {
+          const wrapRect = wrap.getBoundingClientRect();
+          if (wrapRect.height <= 0 || !dot) return 0;
+          const dotRect = dot.getBoundingClientRect();
+          const dotCenter = dotRect.top + dotRect.height / 2;
+          return Math.min(1, Math.max(0, (dotCenter - wrapRect.top) / wrapRect.height));
+        };
+
+        // Initial inactive states (visible outlined glass markers, dim upcoming cards)
+        gsap.set(fill, { scaleY: 0, transformOrigin: "top center" });
+        gsap.set(rocket, { y: 0 });
+        stages.forEach((stage) => {
+          gsap.set(stage.querySelector(".process-stage__dot"), {
+            borderColor: "rgba(130, 150, 210, 0.32)",
+            scale: 1,
+          });
+          gsap.set(stage.querySelector(".process-stage__dot-core"), {
+            opacity: 0.32,
+            scale: 0.72,
+          });
+          gsap.set(stage.querySelector(".process-stage__dot-glow"), {
+            opacity: 0,
+            scale: 0.6,
+          });
+          gsap.set(stage.querySelector(".process-stage__connector-fill"), {
+            scaleX: 0,
+            opacity: 0,
+          });
+          gsap.set(stage.querySelector(".process-card"), {
+            opacity: 0.18,
+            y: 12,
+            scale: 1,
+            borderColor: "rgba(130, 150, 210, 0.16)",
+          });
+          gsap.set(stage.querySelector(".process-card__number"), {
+            color: "rgba(182, 188, 208, 0.42)",
+          });
+        });
+
+        // One master scrubbed timeline with deliberate scroll distance & tight response
+        const master = gsap.timeline({
+          scrollTrigger: {
+            trigger: wrap,
+            start: "top 72%",
+            end: "bottom 42%",
+            scrub: 0.15,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        master.to(fill, { scaleY: 1, duration: 1, ease: "none" }, 0);
+        master.to(
+          rocket,
+          { y: () => wrap.offsetHeight, duration: 1, ease: "none" },
+          0,
+        );
+
+        stages.forEach((stage, index) => {
+          const accent = stageAccents[index] || stageAccents[0];
+          const dot = stage.querySelector(".process-stage__dot");
+          const dotCore = stage.querySelector(".process-stage__dot-core");
+          const dotGlow = stage.querySelector(".process-stage__dot-glow");
+          const connectorFill = stage.querySelector(
+            ".process-stage__connector-fill",
+          );
+          const card = stage.querySelector(".process-card");
+          const number = stage.querySelector(".process-card__number");
+
+          const dotRatio = getDotRatio(dot);
+          const markerStart = Math.max(0, dotRatio - 0.045);
+          const glowStart = Math.max(0, dotRatio - 0.035);
+          const connectorStart = Math.max(0, dotRatio - 0.02);
+          const cardStart = Math.max(0, dotRatio - 0.065);
+          const cardDur = Math.min(0.095, 1 - cardStart);
+
+          // Marker border activates right as rocket reaches node
+          master.to(
+            dot,
+            {
+              borderColor: accent.border,
+              scale: 1.06,
+              duration: Math.min(0.06, 1 - markerStart),
+              ease: "power1.out",
+            },
+            markerStart,
+          );
+
+          // Inner dot brightens smoothly
+          master.to(
+            dotCore,
+            {
+              opacity: 1,
+              scale: 1,
+              duration: Math.min(0.06, 1 - markerStart),
+              ease: "power1.out",
+            },
+            markerStart,
+          );
+
+          // Soft radial glow develops smoothly as rocket passes node
+          master.to(
+            dotGlow,
+            {
+              opacity: 0.9,
+              scale: 1,
+              duration: Math.min(0.07, 1 - glowStart),
+              ease: "power1.out",
+            },
+            glowStart,
+          );
+
+          // Horizontal connector illuminates from node toward card
+          master.to(
+            connectorFill,
+            {
+              scaleX: 1,
+              opacity: 1,
+              duration: Math.min(0.06, 1 - connectorStart),
+              ease: "power1.out",
+            },
+            connectorStart,
+          );
+
+          // Restrained progressive card reveal synchronized to rocket reaching its node
+          master.to(
+            card,
+            {
+              opacity: 1,
+              y: 0,
+              borderColor: "rgba(100, 160, 255, 0.32)",
+              duration: cardDur,
+              ease: "power1.out",
+            },
+            cardStart,
+          );
+
+          // Stage number shifts softly to accent color
+          master.to(
+            number,
+            {
+              color: accent.color,
+              duration: cardDur,
+              ease: "power1.out",
+            },
+            cardStart,
+          );
+        });
+
+        return undefined;
+      },
+      wrap,
+    );
+
+    const handleLoad = () => ScrollTrigger.refresh();
+    window.addEventListener("load", handleLoad);
+
+    return () => {
+      window.removeEventListener("load", handleLoad);
+      mm.revert();
+    };
+  }, []);
+
   return (
     <RevealSection className="process-section" label="Our process">
       <div className="home-section__inner">
@@ -377,27 +726,44 @@ export function OurProcess() {
           description="A clear path keeps collaboration focused at every stage."
           id="process-heading"
         />
-        <ol
-          className="process-timeline"
-          aria-labelledby="process-heading"
-          data-reveal
-        >
-          {processStages.map(({ number, title, description, icon }, index) => (
-            <li
-              className="process-stage"
-              data-reveal
-              style={{ "--reveal-order": index }}
-              key={number}
-            >
-              <span className="process-stage__marker">
-                <Icon>{icon}</Icon>
-              </span>
-              <span className="process-stage__number">{number}</span>
-              <h3>{title}</h3>
-              <p>{description}</p>
-            </li>
-          ))}
-        </ol>
+        <div ref={timelineWrapRef} className="process-timeline-wrap">
+          <div className="process-rail" aria-hidden="true">
+            <span className="process-rail__track" />
+            <span className="process-rail__fill" />
+            <span className="process-rail__rocket">
+              <RocketIcon />
+            </span>
+          </div>
+          <ol className="process-timeline" aria-labelledby="process-heading">
+            {processStages.map(({ number, title, description, icon }, index) => {
+              const side = index % 2 === 0 ? "left" : "right";
+              return (
+                <li
+                  className={`process-stage process-stage--${side} process-stage--${index + 1}`}
+                  key={number}
+                >
+                  <span className="process-stage__connector" aria-hidden="true">
+                    <span className="process-stage__connector-fill" />
+                  </span>
+                  <span className="process-stage__dot" aria-hidden="true">
+                    <span className="process-stage__dot-glow" />
+                    <span className="process-stage__dot-core" />
+                  </span>
+                  <article className="process-card">
+                    <div className="process-card__header">
+                      <span className="process-card__icon">
+                        <Icon>{icon}</Icon>
+                      </span>
+                      <span className="process-card__number">{number}</span>
+                    </div>
+                    <h3>{title}</h3>
+                    <p>{description}</p>
+                  </article>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
         <div className="process-section__action" data-reveal>
           <Link to="/process" className="home-text-link">
             Explore our process <span aria-hidden="true">→</span>
@@ -462,15 +828,99 @@ const strengths = [
 ];
 
 export function WhyChooseEneblur() {
+  const sectionRef = useRef(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return undefined;
+
+    const mm = gsap.matchMedia();
+
+    mm.add(
+      {
+        isReduced: "(prefers-reduced-motion: reduce)",
+        isMotion: "(prefers-reduced-motion: no-preference)",
+      },
+      (context) => {
+        const { isReduced } = context.conditions;
+        if (isReduced) return undefined;
+
+        const intro = section.querySelector(".why-section__intro");
+        const graphic = section.querySelector(".why-section__graphic");
+        const rows = Array.from(section.querySelectorAll(".why-feature-row"));
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: section,
+            start: "top 78%",
+            once: true,
+          },
+        });
+
+        if (intro) {
+          tl.fromTo(
+            intro.querySelectorAll(".home-section__eyebrow, h2"),
+            { opacity: 0, y: 20 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.65,
+              stagger: 0.1,
+              ease: "power2.out",
+            },
+            0,
+          );
+        }
+
+        if (graphic) {
+          tl.fromTo(
+            graphic,
+            { opacity: 0, scale: 0.94 },
+            {
+              opacity: 1,
+              scale: 1,
+              duration: 0.75,
+              ease: "power2.out",
+            },
+            0.18,
+          );
+        }
+
+        if (rows.length) {
+          tl.fromTo(
+            rows,
+            { opacity: 0, y: 18 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.55,
+              stagger: 0.1,
+              ease: "power2.out",
+            },
+            0.16,
+          );
+        }
+
+        return undefined;
+      },
+      section,
+    );
+
+    return () => mm.revert();
+  }, []);
+
   return (
-    <RevealSection
-      className="why-section"
-      label="Why choose Eneblur"
+    <section
+      ref={sectionRef}
+      className="home-section why-section"
+      aria-label="Why choose Eneblur"
       id="why-eneblur"
     >
       <div className="why-section__inner">
-        <div className="why-section__intro" data-reveal>
-          <p className="home-section__eyebrow">WHY ENEBLUR</p>
+        <div className="why-section__intro">
+          <p className="home-section__eyebrow why-section__eyebrow">
+            WHY ENEBLUR
+          </p>
           <h2>
             <span className="why-section__heading-line">A practical</span>{" "}
             <span className="why-section__heading-line">digital partner</span>{" "}
@@ -479,24 +929,21 @@ export function WhyChooseEneblur() {
             </span>
           </h2>
           <div className="why-section__graphic" aria-hidden="true">
-            <span className="why-section__graphic-orbit" />
+            <span className="why-section__ambient" />
+            <span className="why-section__orbit why-section__orbit--outer">
+              <span className="why-section__orbit-dot why-section__orbit-dot--cyan" />
+            </span>
+            <span className="why-section__orbit why-section__orbit--inner">
+              <span className="why-section__orbit-dot why-section__orbit-dot--violet" />
+            </span>
             <span className="why-section__graphic-core">
               <span className="why-section__graphic-letter">E</span>
-            </span>
-            <span className="why-section__graphic-caption">
-              WEBSITES + DIGITAL MARKETING
             </span>
           </div>
         </div>
         <ol className="why-feature-rows">
-          {strengths.map(({ number, title, description, icon }, index) => (
-            <li
-              className="why-feature-row"
-              data-number={number}
-              data-reveal
-              style={{ "--reveal-order": index }}
-              key={number}
-            >
+          {strengths.map(({ number, title, description, icon }) => (
+            <li className="why-feature-row" key={number}>
               <span className="why-feature-row__number">{number}</span>
               <div className="why-feature-row__copy">
                 <h3 className="why-feature-row__title">{title}</h3>
@@ -509,7 +956,7 @@ export function WhyChooseEneblur() {
           ))}
         </ol>
       </div>
-    </RevealSection>
+    </section>
   );
 }
 

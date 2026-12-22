@@ -1,5 +1,6 @@
 import AgencyIntro from "../components/sections/AgencyIntro";
 import Hero from "../components/sections/Hero";
+import OurClients from "../components/sections/OurClients";
 import {
   FeaturedProjects,
   FinalCallToAction,
@@ -14,9 +15,10 @@ function Home() {
       <Hero />
       <AgencyIntro />
       <ServicesOverview />
-      <FeaturedProjects />
       <OurProcess />
+      <FeaturedProjects />
       <WhyChooseEneblur />
+      <OurClients />
       <FinalCallToAction />
     </>
   );
