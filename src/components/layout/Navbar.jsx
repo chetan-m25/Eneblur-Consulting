@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import eneblurLogo from "../../assets/logos/Eneblur-logo-176.png";
 import "../../styles/Navbar.css";
 
@@ -63,6 +63,7 @@ function Navbar() {
   const [openDropdown, setOpenDropdown] = useState(null);
   const [hoveredDropdown, setHoveredDropdown] = useState(null);
   const [isScrolled, setIsScrolled] = useState(false);
+  const location = useLocation();
   const headerRef = useRef(null);
   const menuButtonRef = useRef(null);
   const dropdownButtonRefs = useRef({});
@@ -112,6 +113,21 @@ function Navbar() {
     setIsMenuOpen(false);
     setOpenDropdown(null);
     setHoveredDropdown(null);
+  }
+
+  function handleBrandClick() {
+    closeMenus();
+    if (location.pathname === "/") {
+      const prefersReduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      window.scrollTo({
+        top: 0,
+        behavior: prefersReduced ? "auto" : "smooth",
+      });
+    } else {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
   }
 
   function toggleDropdown(name) {
@@ -196,7 +212,7 @@ function Navbar() {
           to="/"
           aria-label="Eneblur Consulting home"
           className="site-navbar__brand"
-          onClick={closeMenus}
+          onClick={handleBrandClick}
         >
           <img
             src={eneblurLogo}

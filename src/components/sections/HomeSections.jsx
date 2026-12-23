@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import CtaSculpture3D from "./CtaSculpture3D";
 import "../../styles/HomeSections.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -964,22 +965,25 @@ export function FinalCallToAction() {
   return (
     <RevealSection className="final-cta-section" label="Start a conversation">
       <div className="home-section__inner">
-        <div className="final-cta">
+        <div className="final-cta-card">
           <div className="final-cta__content">
             <p
               className="home-section__eyebrow final-cta__eyebrow"
               data-reveal
               style={{ "--reveal-order": 0 }}
             >
-              LET&apos;S TALK ABOUT YOUR NEXT STEP
+              READY TO GROW?
             </p>
             <h2
               className="final-cta__heading"
               data-reveal
               style={{ "--reveal-order": 1 }}
             >
-              Ready to Grow{" "}
-              <span>Your Digital Presence?</span>
+              LET&apos;S BUILD
+              <br />
+              <span>SOMETHING</span>
+              <br />
+              <span>GREAT.</span>
             </h2>
             <p
               className="final-cta__description"
@@ -997,13 +1001,10 @@ export function FinalCallToAction() {
             >
               Start a Conversation <span aria-hidden="true">→</span>
             </Link>
-            <p
-              className="final-cta__secondary"
-              data-reveal
-              style={{ "--reveal-order": 4 }}
-            >
-              Based in Hubballi, working with businesses across industries.
-            </p>
+          </div>
+
+          <div className="final-cta__visual">
+            <CtaSculpture3D />
           </div>
         </div>
       </div>
