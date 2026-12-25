@@ -969,12 +969,7 @@
   overflow: clip;
   padding-block: clamp(3rem, 4.5vw, 4.25rem);
   color: var(--agency-text);
-  background: linear-gradient(
-    155deg,
-    #101329 0%,
-    var(--agency-navy) 58%,
-    var(--agency-dark-surface) 100%
-  );
+  background: var(--agency-cosmic-bg);
 }
 
 .process-section::before {
@@ -983,9 +978,10 @@
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 18% 24%, rgba(56, 104, 245, 0.13), transparent 46%),
+    var(--agency-cosmic-stars),
+    radial-gradient(ellipse at 18% 24%, rgba(56, 104, 245, 0.12), transparent 46%),
     radial-gradient(ellipse at 82% 72%, rgba(145, 56, 232, 0.12), transparent 44%),
-    radial-gradient(ellipse at 50% 8%, rgba(53, 201, 220, 0.07), transparent 38%);
+    radial-gradient(ellipse at 50% 8%, rgba(53, 201, 220, 0.08), transparent 38%);
   content: "";
 }
 
@@ -1391,12 +1387,7 @@
 
 .why-section {
   padding-block: clamp(4.25rem, 6vw, 6.25rem);
-  background: linear-gradient(
-    155deg,
-    #101329 0%,
-    var(--agency-navy) 58%,
-    var(--agency-dark-surface) 100%
-  );
+  background: var(--agency-cosmic-bg);
 }
 
 .why-section::before {
@@ -1405,9 +1396,10 @@
   inset: 0;
   pointer-events: none;
   background:
+    var(--agency-cosmic-stars),
     radial-gradient(ellipse at 18% 36%, rgba(56, 104, 245, 0.12), transparent 46%),
-    radial-gradient(ellipse at 82% 72%, rgba(145, 56, 232, 0.1), transparent 46%),
-    radial-gradient(ellipse at 32% 84%, rgba(53, 201, 220, 0.06), transparent 36%);
+    radial-gradient(ellipse at 82% 72%, rgba(145, 56, 232, 0.11), transparent 46%),
+    radial-gradient(ellipse at 32% 84%, rgba(53, 201, 220, 0.08), transparent 36%);
   content: "";
 }
 
@@ -1724,8 +1716,10 @@
 .final-cta-section {
   padding-block: clamp(3.5rem, 5.6vw, 5.5rem);
   background:
-    linear-gradient(110deg, rgba(145, 56, 232, 0.16), rgba(56, 104, 245, 0.14)),
-    linear-gradient(135deg, var(--agency-midnight), var(--agency-dark-surface));
+    var(--agency-cosmic-stars),
+    radial-gradient(ellipse at 18% 30%, rgba(56, 104, 245, 0.12), transparent 46%),
+    radial-gradient(ellipse at 82% 72%, rgba(145, 56, 232, 0.14), transparent 48%),
+    var(--agency-cosmic-bg);
 }
 
 .final-cta-section > .home-section__inner {
@@ -1740,16 +1734,16 @@
   gap: clamp(1.5rem, 3vw, 2rem);
   overflow: hidden;
   padding: clamp(2rem, 3.8vw, 3rem) clamp(1.5rem, 4vw, 3.75rem);
-  border: 1px solid rgba(182, 188, 208, 0.18);
+  border: 1px solid rgba(118, 138, 240, 0.28);
   border-radius: clamp(1.5rem, 2.6vw, 2rem);
   background:
-    radial-gradient(ellipse at 76% 50%, rgba(56, 104, 245, 0.22), transparent 54%),
-    radial-gradient(ellipse at 90% 24%, rgba(53, 201, 220, 0.13), transparent 44%),
-    radial-gradient(ellipse at 18% 82%, rgba(145, 56, 232, 0.16), transparent 50%),
-    linear-gradient(145deg, rgba(23, 26, 53, 0.94), rgba(16, 21, 43, 0.97));
+    radial-gradient(ellipse at 76% 48%, rgba(56, 104, 245, 0.24), transparent 56%),
+    radial-gradient(ellipse at 90% 22%, rgba(53, 201, 220, 0.14), transparent 44%),
+    radial-gradient(ellipse at 16% 82%, rgba(145, 56, 232, 0.18), transparent 52%),
+    linear-gradient(140deg, #1b2144 0%, #161b3a 52%, #1d1e48 100%);
   box-shadow:
-    0 24px 60px rgba(6, 9, 22, 0.36),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    0 28px 68px rgba(4, 6, 16, 0.55),
+    inset 0 1px 0 rgba(190, 208, 255, 0.12);
 }
 
 .final-cta__content {
@@ -1927,97 +1921,6 @@
 .home-reveals-enabled [data-reveal].home-reveal--visible {
   opacity: 1;
   transform: translateY(0);
-}
-
-@keyframes process-progress-vertical {
-  from {
-    opacity: 0.25;
-    transform: scaleY(0);
-  }
-
-  70% {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0.72;
-    transform: scaleY(1);
-  }
-}
-
-@keyframes process-progress-horizontal {
-  from {
-    opacity: 0.25;
-    transform: scaleX(0);
-  }
-
-  70% {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0.72;
-    transform: scaleX(1);
-  }
-}
-
-@keyframes process-marker-discover {
-  0%,
-  22% {
-    opacity: 0.78;
-  }
-  25%,
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes process-marker-strategize {
-  0%,
-  22%,
-  50%,
-  100% {
-    opacity: 0;
-  }
-  25%,
-  47% {
-    opacity: 0.78;
-  }
-}
-
-@keyframes process-marker-design {
-  0%,
-  47%,
-  75%,
-  100% {
-    opacity: 0;
-  }
-  50%,
-  72% {
-    opacity: 0.78;
-  }
-}
-
-@keyframes process-marker-develop {
-  0%,
-  72%,
-  100% {
-    opacity: 0;
-  }
-  75%,
-  97% {
-    opacity: 0.78;
-  }
-}
-
-@keyframes process-marker-deliver {
-  0%,
-  97% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 0.78;
-  }
 }
 
 @media (min-width: 600px) {

@@ -3,15 +3,28 @@
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-heading: "Sora", ui-sans-serif, system-ui, sans-serif;
-  --font-editorial: "DM Serif Display", Georgia, serif;
 }
 
 :root {
   --agency-midnight: #10152b;
+  --agency-deep-space: #060917;
+  --agency-deep-navy: #0b1026;
   --agency-navy: #171a35;
   --agency-dark-surface: #202344;
+  --agency-cosmic-bg: linear-gradient(
+    160deg,
+    var(--agency-deep-space) 0%,
+    var(--agency-deep-navy) 50%,
+    var(--agency-midnight) 100%
+  );
+  --agency-cosmic-stars:
+    radial-gradient(1.2px 1.2px at 10% 20%, rgba(182, 228, 255, 0.55), transparent),
+    radial-gradient(1px 1px at 26% 72%, rgba(196, 181, 253, 0.45), transparent),
+    radial-gradient(1.2px 1.2px at 48% 18%, rgba(53, 201, 220, 0.5), transparent),
+    radial-gradient(1px 1px at 66% 64%, rgba(255, 255, 255, 0.4), transparent),
+    radial-gradient(1.2px 1.2px at 84% 28%, rgba(182, 228, 255, 0.5), transparent),
+    radial-gradient(1px 1px at 92% 78%, rgba(165, 180, 252, 0.45), transparent);
   --agency-white: #f7f7ff;
-  --agency-lavender: #f7f6fc;
   --agency-light-surface: #efedfa;
   --agency-blue: #3868f5;
   --agency-violet: #9138e8;
@@ -19,7 +32,6 @@
   --agency-text: var(--agency-white);
   --agency-text-dark: #171a35;
   --agency-muted: #b6bcd0;
-  --agency-muted-dark: #747b98;
   --agency-border: rgba(182, 188, 208, 0.16);
   --agency-cta-gradient: linear-gradient(
     110deg,
@@ -31,14 +43,14 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
     scroll-padding-top: 5rem;
     font-size: 16px;
     -webkit-text-size-adjust: 100%;
   }
 
   body {
-    background-color: var(--agency-midnight);
+    background-color: var(--agency-deep-space);
     color: var(--agency-text);
     font-family: var(--font-sans);
     font-optical-sizing: auto;
@@ -95,14 +107,6 @@
   strong,
   b {
     font-weight: 600;
-  }
-
-  em {
-    font-family: var(--font-editorial);
-    font-weight: 400;
-    font-style: italic;
-    letter-spacing: 0;
-    line-height: 1;
   }
 
   button,

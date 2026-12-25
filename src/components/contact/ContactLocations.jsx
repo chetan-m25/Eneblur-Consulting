@@ -313,6 +313,7 @@ function ContactLocations() {
                 title={`Eneblur Consulting ${activeOffice.city} office on Google Maps`}
                 src={getEmbedUrl(activeOffice.mapQuery, activeOffice.zoom)}
                 className="c-loc__map-iframe"
+                loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 allowFullScreen
               />

@@ -3,12 +3,7 @@
   isolation: isolate;
   overflow: hidden;
   color: var(--agency-text);
-  background: linear-gradient(
-    155deg,
-    var(--agency-midnight) 0%,
-    var(--agency-navy) 58%,
-    var(--agency-dark-surface) 100%
-  );
+  background: var(--agency-cosmic-bg);
 }
 
 .agency-intro__backdrop {
@@ -16,9 +11,10 @@
   z-index: -1;
   inset: 0;
   background:
+    var(--agency-cosmic-stars),
     radial-gradient(ellipse at 22% 38%, rgba(56, 104, 245, 0.14), transparent 46%),
-    radial-gradient(ellipse at 82% 24%, rgba(145, 56, 232, 0.12), transparent 42%),
-    radial-gradient(ellipse at 52% 85%, rgba(53, 201, 220, 0.06), transparent 40%);
+    radial-gradient(ellipse at 82% 24%, rgba(145, 56, 232, 0.12), transparent 44%),
+    radial-gradient(ellipse at 52% 88%, rgba(53, 201, 220, 0.08), transparent 40%);
   pointer-events: none;
 }
 
