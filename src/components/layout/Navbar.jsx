@@ -101,7 +101,8 @@ function Navbar() {
 
   useEffect(() => {
     function updateScrolledState() {
-      setIsScrolled(window.scrollY > 8);
+      const scrolled = window.scrollY > 50;
+      setIsScrolled((prev) => (prev === scrolled ? prev : scrolled));
     }
 
     updateScrolledState();

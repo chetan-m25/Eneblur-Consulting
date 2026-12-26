@@ -516,10 +516,62 @@
 
 .agency-intro--visible .agency-intro__capability {
   animation:
-    agency-intro-capability-enter 760ms cubic-bezier(0.2, 0.7, 0.2, 1)
-      var(--capability-enter-delay) both,
     agency-intro-capability-float var(--capability-float-duration)
       ease-in-out var(--capability-float-delay) infinite;
+}
+
+/* When the real 3D Hero blue planet journeys into Agency Intro, hide the flat CSS orb */
+.agency-intro--planet-journey .agency-intro__core {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.agency-intro--planet-journey .agency-intro__visual-glow {
+  opacity: 0.68;
+  inset: 6%;
+  background:
+    radial-gradient(circle at 38% 32%, rgba(53, 201, 220, 0.28), transparent 36%),
+    radial-gradient(circle at 50% 50%, rgba(56, 104, 245, 0.3), transparent 54%),
+    radial-gradient(circle at 64% 64%, rgba(145, 56, 232, 0.26), transparent 56%);
+}
+
+.agency-intro--planet-journey .agency-intro__orbit--outer {
+  border-color: rgba(95, 152, 255, 0.4);
+  box-shadow: 0 0 18px rgba(56, 104, 245, 0.14);
+}
+
+.agency-intro--planet-journey .agency-intro__orbit--middle {
+  border-color: rgba(168, 85, 247, 0.38);
+  box-shadow: 0 0 14px rgba(145, 56, 232, 0.12);
+}
+
+.agency-intro--planet-journey .agency-intro__orbit--inner {
+  border-color: rgba(53, 201, 220, 0.42);
+}
+
+.agency-intro--planet-journey .agency-intro__capability {
+  border: 0;
+  border-left: 2px solid var(--capability-accent, var(--agency-cyan));
+  border-radius: 0 999px 999px 0;
+  padding: 0.42rem 0.78rem 0.42rem 0.62rem;
+  background: linear-gradient(
+    90deg,
+    rgba(16, 22, 52, 0.78) 0%,
+    rgba(10, 14, 34, 0.42) 100%
+  );
+  box-shadow: 0 8px 22px rgba(4, 6, 16, 0.34);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.agency-intro--planet-journey .agency-intro__capability:hover {
+  border-left-color: #ffffff;
+  background: linear-gradient(
+    90deg,
+    rgba(56, 104, 245, 0.34) 0%,
+    rgba(10, 14, 34, 0.62) 100%
+  );
+  color: #ffffff;
 }
 
 .agency-intro:not(.agency-intro--in-view) .agency-intro__capability {
@@ -781,18 +833,6 @@
   50% {
     opacity: 1;
     scale: 1.18;
-  }
-}
-
-@keyframes agency-intro-capability-enter {
-  from {
-    opacity: 0;
-    transform: scale(0.74);
-  }
-
-  to {
-    opacity: 1;
-    transform: scale(1);
   }
 }
 

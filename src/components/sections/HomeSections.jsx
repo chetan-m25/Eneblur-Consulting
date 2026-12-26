@@ -1,9 +1,10 @@
-import { useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import CtaSculpture3D from "./CtaSculpture3D";
 import "../../styles/HomeSections.css";
+
+const CtaSculpture3D = lazy(() => import("./CtaSculpture3D"));
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -522,9 +523,20 @@ export function OurProcess() {
         const rocket = wrap.querySelector(".process-rail__rocket");
         const stages = Array.from(wrap.querySelectorAll(".process-stage"));
 
+        // Batch ALL layout reads ONCE before any style writes (prevents forced reflow)
+        const wrapHeight = wrap.offsetHeight;
+        const wrapRect = wrap.getBoundingClientRect();
+        const dotRatios = stages.map((stage) => {
+          const dot = stage.querySelector(".process-stage__dot");
+          if (wrapRect.height <= 0 || !dot) return 0;
+          const dotRect = dot.getBoundingClientRect();
+          const dotCenter = dotRect.top + dotRect.height / 2;
+          return Math.min(1, Math.max(0, (dotCenter - wrapRect.top) / wrapRect.height));
+        });
+
         if (isReduced) {
           gsap.set(fill, { scaleY: 1 });
-          gsap.set(rocket, { y: () => wrap.offsetHeight, opacity: 1 });
+          gsap.set(rocket, { y: wrapHeight, opacity: 1 });
           stages.forEach((stage, index) => {
             const accent = stageAccents[index] || stageAccents[0];
             gsap.set(stage.querySelector(".process-stage__dot"), {
@@ -555,14 +567,6 @@ export function OurProcess() {
           });
           return undefined;
         }
-
-        const getDotRatio = (dot) => {
-          const wrapRect = wrap.getBoundingClientRect();
-          if (wrapRect.height <= 0 || !dot) return 0;
-          const dotRect = dot.getBoundingClientRect();
-          const dotCenter = dotRect.top + dotRect.height / 2;
-          return Math.min(1, Math.max(0, (dotCenter - wrapRect.top) / wrapRect.height));
-        };
 
         // Initial inactive states (visible outlined glass markers, dim upcoming cards)
         gsap.set(fill, { scaleY: 0, transformOrigin: "top center" });
@@ -624,7 +628,7 @@ export function OurProcess() {
           const card = stage.querySelector(".process-card");
           const number = stage.querySelector(".process-card__number");
 
-          const dotRatio = getDotRatio(dot);
+          const dotRatio = dotRatios[index] ?? 0;
           const markerStart = Math.max(0, dotRatio - 0.045);
           const glowStart = Math.max(0, dotRatio - 0.035);
           const connectorStart = Math.max(0, dotRatio - 0.02);
@@ -1004,7 +1008,9 @@ export function FinalCallToAction() {
           </div>
 
           <div className="final-cta__visual">
-            <CtaSculpture3D />
+            <Suspense fallback={<div className="cta-sculpture" aria-hidden="true" />}>
+              <CtaSculpture3D />
+            </Suspense>
           </div>
         </div>
       </div>

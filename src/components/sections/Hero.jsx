@@ -7,7 +7,7 @@ import HeroPlanets3D from "./HeroPlanets3D";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const KEYWORDS = ["GROWTH.", "IMPACT.", "BRANDS.", "CONTENT.", "RESULTS."];
+const KEYWORDS = ["GROWTH.", "IMPACT.", "CONTENT.", "RESULTS."];
 
 const PLANET_LABELS = [
   { id: "web", text: "Web Development", className: "hero-pl__label--web" },
@@ -18,15 +18,21 @@ const PLANET_LABELS = [
   { id: "design", text: "Graphic Design", className: "hero-pl__label--design" },
 ];
 
-function Hero() {
+function Hero({ hideAnchorPlanet = false, onPlanetHover }) {
   const sectionRef = useRef(null);
   const bgRafRef = useRef(null);
+  const isActiveRef = useRef(true);
+  const scrollProgressRef = useRef(0);
   const [keywordState, setKeywordState] = useState({ current: 0, prev: null });
   const [hoveredPlanet, setHoveredPlanet] = useState(null);
 
-  const handleHoverChange = useCallback((id) => {
-    setHoveredPlanet(id);
-  }, []);
+  const handleHoverChange = useCallback(
+    (id) => {
+      setHoveredPlanet(id);
+      onPlanetHover?.(id);
+    },
+    [onPlanetHover],
+  );
 
   // Gentle full-width background parallax (zero React re-renders)
   const handleHeroPointerMove = (event) => {
@@ -57,16 +63,48 @@ function Hero() {
     sectionRef.current?.style.setProperty("--hy", "0");
   };
 
-  // Cancel any pending pointer RAF on unmount/route change
-  useEffect(
-    () => () => {
+  // Pause CSS background animations & keyword cycling when offscreen or tab is hidden
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return undefined;
+
+    let inView = true;
+    let tabVisible = !document.hidden;
+
+    const syncActive = () => {
+      const active = inView && tabVisible;
+      isActiveRef.current = active;
+      section.classList.toggle("is-paused", !active);
+    };
+
+    const observer =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            ([entry]) => {
+              inView = entry.isIntersecting;
+              syncActive();
+            },
+            { threshold: 0.02 },
+          )
+        : null;
+
+    observer?.observe(section);
+
+    const handleVisibility = () => {
+      tabVisible = !document.hidden;
+      syncActive();
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", handleVisibility);
       if (bgRafRef.current !== null) {
         window.cancelAnimationFrame(bgRafRef.current);
         bgRafRef.current = null;
       }
-    },
-    [],
-  );
+    };
+  }, []);
 
   // Coordinated entrance — headline stays readable immediately (no blank screen)
   useEffect(() => {
@@ -120,13 +158,19 @@ function Hero() {
         const stage = section.querySelector(".hero-pl__stage");
         if (stage) {
           gsap.to(stage, {
-            y: 34,
+            y: 42,
+            scale: 0.94,
+            rotation: 2.2,
+            transformOrigin: "center center",
             ease: "none",
             scrollTrigger: {
               trigger: section,
               start: "top top",
               end: "bottom top",
               scrub: 0.5,
+              onUpdate: (self) => {
+                scrollProgressRef.current = self.progress;
+              },
             },
           });
         }
@@ -145,6 +189,7 @@ function Hero() {
     if (motionQuery.matches) return undefined;
 
     const timer = window.setInterval(() => {
+      if (!isActiveRef.current) return;
       setKeywordState((s) => ({
         current: (s.current + 1) % KEYWORDS.length,
         prev: s.current,
@@ -169,7 +214,7 @@ function Hero() {
       <div className="hero-pl__stars hero-pl__stars--mid" aria-hidden="true" />
       <div className="hero-pl__stars hero-pl__stars--near" aria-hidden="true" />
 
-      {/* Sweeping full-width illuminated trajectories bridging headline & planets */}
+      {/* Static, contained diagonal trajectories (zero per-frame SVG repaint) */}
       <svg
         className="hero-pl__cosmic-paths"
         viewBox="0 0 1440 720"
@@ -193,25 +238,23 @@ function Hero() {
           </linearGradient>
         </defs>
         <path
-          id="hero-cosmic-arc-1"
           d="M -60 520 C 320 340, 760 440, 1500 180"
           stroke="url(#hero-arc-blue)"
           strokeWidth="1.25"
         />
         <path
-          id="hero-cosmic-arc-2"
           d="M -80 180 C 380 390, 860 220, 1500 460"
           stroke="url(#hero-arc-violet)"
           strokeWidth="1"
           strokeDasharray="6 10"
         />
-        <circle r="2.6" fill="#7be8f6" className="hero-pl__arc-pulse">
-          <animateMotion dur="9s" repeatCount="indefinite" path="M -60 520 C 320 340, 760 440, 1500 180" />
-        </circle>
-        <circle r="2.2" fill="#c084fc" className="hero-pl__arc-pulse">
-          <animateMotion dur="11.5s" repeatCount="indefinite" path="M -80 180 C 380 390, 860 220, 1500 460" />
-        </circle>
       </svg>
+
+      {/* Lightweight GPU-composited drifting nodes (replace SMIL animateMotion) */}
+      <div className="hero-pl__arc-dots" aria-hidden="true">
+        <span className="hero-pl__arc-dot hero-pl__arc-dot--blue" />
+        <span className="hero-pl__arc-dot hero-pl__arc-dot--violet" />
+      </div>
 
       {/* Content aligns flush with Navbar capsule edges */}
       <div className="hero-pl__outer">
@@ -308,14 +351,17 @@ function Hero() {
             <HeroPlanets3D
               hoveredPlanet={hoveredPlanet}
               onHoverChange={handleHoverChange}
+              scrollProgressRef={scrollProgressRef}
+              hideAnchorPlanet={hideAnchorPlanet}
             />
 
             {PLANET_LABELS.map(({ id, text, className }) => (
               <span
                 key={id}
                 className={`hero-pl__label ${className}${hoveredPlanet === id ? " is-highlighted" : ""}`}
-                onMouseEnter={() => setHoveredPlanet(id)}
-                onMouseLeave={() => setHoveredPlanet(null)}
+                onMouseEnter={() => handleHoverChange(id)}
+                onMouseLeave={() => handleHoverChange(null)}
+                onClick={() => handleHoverChange(hoveredPlanet === id ? null : id)}
               >
                 <i className="hero-pl__label-dot" aria-hidden="true" />
                 <span>{text}</span>

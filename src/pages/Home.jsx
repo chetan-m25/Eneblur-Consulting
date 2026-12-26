@@ -1,7 +1,8 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import AgencyIntro from "../components/sections/AgencyIntro";
+import BluePlanetJourney from "../components/sections/BluePlanetJourney";
 import Hero from "../components/sections/Hero";
 import {
   FeaturedProjects,
@@ -16,6 +17,23 @@ gsap.registerPlugin(ScrollTrigger);
 
 function Home() {
   const overlapRef = useRef(null);
+  const heroHoverRef = useRef(null);
+  const [journeyEnabled, setJourneyEnabled] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onChange = (e) => setJourneyEnabled(!e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  const handleHeroPlanetHover = useCallback((id) => {
+    heroHoverRef.current = id;
+  }, []);
 
   useEffect(() => {
     const wrap = overlapRef.current;
@@ -87,9 +105,13 @@ function Home() {
 
   return (
     <>
-      <Hero />
+      {journeyEnabled && <BluePlanetJourney heroHoverRef={heroHoverRef} />}
+      <Hero
+        hideAnchorPlanet={journeyEnabled}
+        onPlanetHover={handleHeroPlanetHover}
+      />
       <div ref={overlapRef} className="intro-services-overlap">
-        <AgencyIntro />
+        <AgencyIntro planetJourneyActive={journeyEnabled} />
         <ServicesOverview />
       </div>
       <OurProcess />

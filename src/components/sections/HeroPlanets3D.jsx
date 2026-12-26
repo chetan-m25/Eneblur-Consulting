@@ -1,139 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-
-// Fast deterministic 2D tileable-X value noise for realistic planetary surfaces
-function makeNoise2D(seed = 1) {
-  const SIZE = 64;
-  const grid = new Float32Array(SIZE * SIZE);
-  let s = seed * 1664525 + 1013904223;
-  for (let i = 0; i < grid.length; i += 1) {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    grid[i] = (s & 0xffff) / 0xffff;
-  }
-
-  const sample = (x, y) => {
-    const xi = ((Math.floor(x) % SIZE) + SIZE) % SIZE;
-    const yi = Math.max(0, Math.min(SIZE - 1, Math.floor(y)));
-    const x1 = (xi + 1) % SIZE;
-    const y1 = Math.min(SIZE - 1, yi + 1);
-    const xf = x - Math.floor(x);
-    const yf = y - Math.floor(y);
-    const u = xf * xf * (3 - 2 * xf);
-    const v = yf * yf * (3 - 2 * yf);
-    const a = grid[yi * SIZE + xi];
-    const b = grid[yi * SIZE + x1];
-    const c = grid[y1 * SIZE + xi];
-    const d = grid[y1 * SIZE + x1];
-    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
-  };
-
-  return (u, v, freqX = 8, freqY = 4) => {
-    let val = 0;
-    let amp = 0.5;
-    let fx = freqX;
-    let fy = freqY;
-    for (let o = 0; o < 4; o += 1) {
-      val += sample(u * fx, v * fy) * amp;
-      fx *= 2;
-      fy *= 2;
-      amp *= 0.5;
-    }
-    return val;
-  };
-}
-
-// Fast, smooth painterly planet texture — zero slow Canvas2D blur() stalls
-function createPlanetMaps(THREE, cfg, maxAniso) {
-  const W = 512;
-  const H = 256;
-
-  const albedoCanvas = document.createElement("canvas");
-  albedoCanvas.width = W;
-  albedoCanvas.height = H;
-  const aCtx = albedoCanvas.getContext("2d");
-
-  const grad = aCtx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, cfg.colors[2]);
-  grad.addColorStop(0.35, cfg.colors[1]);
-  grad.addColorStop(0.72, cfg.colors[2]);
-  grad.addColorStop(1, cfg.colors[0]);
-  aCtx.fillStyle = grad;
-  aCtx.fillRect(0, 0, W, H);
-
-  let s = cfg.seed * 1973;
-  const rand = () => {
-    s = (s * 16807) % 2147483647;
-    return (s - 1) / 2147483646;
-  };
-
-  // Soft gradient-feathered atmospheric bands (instant paint, zero blur filter)
-  for (let i = 0; i < 10; i += 1) {
-    const y = rand() * H;
-    const h = 22 + rand() * 38;
-    const bandGrad = aCtx.createLinearGradient(0, y - h * 0.5, 0, y + h * 0.5);
-    bandGrad.addColorStop(0, "rgba(255,255,255,0)");
-    bandGrad.addColorStop(0.5, cfg.colors[i % 2 === 0 ? 3 : 1]);
-    bandGrad.addColorStop(1, "rgba(255,255,255,0)");
-    aCtx.globalAlpha = 0.14 + rand() * 0.12;
-    aCtx.fillStyle = bandGrad;
-    aCtx.fillRect(0, y - h * 0.5, W, h);
-  }
-
-  // Soft feathered radial cloud/swirl highlights
-  for (let i = 0; i < 16; i += 1) {
-    const x = rand() * W;
-    const y = rand() * H;
-    const r = 34 + rand() * 58;
-    const pGrad = aCtx.createRadialGradient(x, y, 0, x, y, r);
-    pGrad.addColorStop(0, cfg.colors[i % 3 === 0 ? 3 : 2]);
-    pGrad.addColorStop(1, "rgba(255,255,255,0)");
-    aCtx.globalAlpha = 0.14 + rand() * 0.1;
-    aCtx.fillStyle = pGrad;
-    aCtx.save();
-    aCtx.translate(x, y);
-    aCtx.scale(1.8, 0.52);
-    aCtx.translate(-x, -y);
-    aCtx.beginPath();
-    aCtx.arc(x, y, r, 0, Math.PI * 2);
-    aCtx.fill();
-    aCtx.restore();
-  }
-  aCtx.globalAlpha = 1;
-
-  // Lightweight 256x128 smooth bump map (4x faster initial generation)
-  const bumpCanvas = document.createElement("canvas");
-  bumpCanvas.width = 256;
-  bumpCanvas.height = 128;
-  const bCtx = bumpCanvas.getContext("2d");
-  const noise = makeNoise2D(cfg.seed);
-  const bImg = bCtx.createImageData(256, 128);
-  for (let y = 0; y < 128; y += 1) {
-    for (let x = 0; x < 256; x += 1) {
-      const v = Math.round(108 + noise(x / 256, y / 128, 6, 4) * 40);
-      const idx = (y * 256 + x) * 4;
-      bImg.data[idx + 0] = v;
-      bImg.data[idx + 1] = v;
-      bImg.data[idx + 2] = v;
-      bImg.data[idx + 3] = 255;
-    }
-  }
-  bCtx.putImageData(bImg, 0, 0);
-
-  const map = new THREE.CanvasTexture(albedoCanvas);
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.wrapS = THREE.RepeatWrapping;
-  map.anisotropy = maxAniso;
-  map.minFilter = THREE.LinearMipmapLinearFilter;
-  map.magFilter = THREE.LinearFilter;
-  map.needsUpdate = true;
-
-  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
-  bumpMap.wrapS = THREE.RepeatWrapping;
-  bumpMap.anisotropy = maxAniso;
-  bumpMap.minFilter = THREE.LinearMipmapLinearFilter;
-  bumpMap.needsUpdate = true;
-
-  return { map, bumpMap };
-}
+import {
+  BLUE_PLANET_CONFIG,
+  createAtmosphereMaterial,
+  createOuterHaloMaterial,
+  createPlanetMaps,
+} from "./bluePlanetShared";
 
 // Light, natural Saturn-like champagne/peach translucent ring
 function createRingTexture(THREE, maxAniso) {
@@ -162,100 +33,14 @@ function createRingTexture(THREE, maxAniso) {
   return tex;
 }
 
-// Very subtle, natural thin atmospheric rim glow (zero soap-bubble ring!)
-function createAtmosphereMaterial(THREE, colorHex, intensity = 0.22) {
-  return new THREE.ShaderMaterial({
-    uniforms: {
-      uColor: { value: new THREE.Color(colorHex) },
-      uIntensity: { value: intensity },
-    },
-    vertexShader: `
-      varying vec3 vNormal;
-      varying vec3 vViewDir;
-      void main() {
-        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-        vNormal = normalize(normalMatrix * normal);
-        vViewDir = normalize(-mvPos.xyz);
-        gl_Position = projectionMatrix * mvPos;
-      }
-    `,
-    fragmentShader: `
-      uniform vec3 uColor;
-      uniform float uIntensity;
-      varying vec3 vNormal;
-      varying vec3 vViewDir;
-      void main() {
-        float rim = 1.0 - max(0.0, dot(vNormal, vViewDir));
-        float glow = pow(rim, 4.8) * uIntensity;
-        gl_FragColor = vec4(uColor, glow);
-      }
-    `,
-    transparent: true,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-  });
-}
-
-// Whisper-soft outer edge feather (almost invisible — prevents harsh cutoff)
-function createOuterHaloMaterial(THREE, colorHex, intensity = 0.08) {
-  return new THREE.ShaderMaterial({
-    uniforms: {
-      uColor: { value: new THREE.Color(colorHex) },
-      uIntensity: { value: intensity },
-    },
-    vertexShader: `
-      varying vec3 vNormal;
-      varying vec3 vViewDir;
-      void main() {
-        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-        vNormal = normalize(normalMatrix * normal);
-        vViewDir = normalize(-mvPos.xyz);
-        gl_Position = projectionMatrix * mvPos;
-      }
-    `,
-    fragmentShader: `
-      uniform vec3 uColor;
-      uniform float uIntensity;
-      varying vec3 vNormal;
-      varying vec3 vViewDir;
-      void main() {
-        float edge = clamp(0.62 - dot(vNormal, vViewDir), 0.0, 1.0);
-        float aura = pow(edge, 4.2) * uIntensity;
-        gl_FragColor = vec4(uColor, aura);
-      }
-    `,
-    side: THREE.BackSide,
-    transparent: true,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-  });
-}
-
-// Six natural, matte planets representing Eneblur's complete digital services
+// Six natural, dimensional planets representing Eneblur's complete digital services
 const PLANET_CONFIGS = [
-  {
-    id: "web",
-    kind: "gas",
-    radius: 0.92,
-    pos: [-0.14, 0.08, 0.14],
-    colors: ["#143ec2", "#255df0", "#4d82fb", "#8cb6ff"],
-    rim: "#5f98ff",
-    bumpScale: 0.01,
-    roughness: 0.88,
-    rotSpeed: 0.12,
-    floatSpeed: 0.4,
-    floatAmp: 0.09,
-    driftAmp: 0.05,
-    orbitR: 0.0,
-    phase: 0.3,
-    seed: 11,
-    ring: false,
-  },
+  BLUE_PLANET_CONFIG,
   {
     id: "mobile",
     kind: "ice",
-    radius: 0.46,
-    pos: [-1.52, -1.08, 0.84],
+    radius: 0.56,
+    pos: [-1.86, -1.32, 0.72],
     colors: ["#0d6f8b", "#22b6d4", "#5ad9eb", "#a7f0f9"],
     rim: "#35c9dc",
     bumpScale: 0.01,
@@ -272,8 +57,8 @@ const PLANET_CONFIGS = [
   {
     id: "seo",
     kind: "earthlike",
-    radius: 0.44,
-    pos: [0.92, 1.48, -0.45],
+    radius: 0.54,
+    pos: [1.24, 1.66, -0.42],
     colors: ["#0b634b", "#11a375", "#2ed49e", "#87f2cb"],
     rim: "#34d399",
     bumpScale: 0.01,
@@ -290,8 +75,8 @@ const PLANET_CONFIGS = [
   {
     id: "marketing",
     kind: "gas",
-    radius: 0.58,
-    pos: [1.68, 0.24, 0.52],
+    radius: 0.68,
+    pos: [2.12, 0.24, 0.42],
     colors: ["#9e3a16", "#db6d2a", "#f59c4d", "#fcd29e"],
     rim: "#fdba74",
     bumpScale: 0.01,
@@ -308,8 +93,8 @@ const PLANET_CONFIGS = [
   {
     id: "social",
     kind: "gas",
-    radius: 0.42,
-    pos: [-1.42, 1.18, -0.18],
+    radius: 0.52,
+    pos: [-1.78, 1.42, -0.2],
     colors: ["#9f1239", "#e11d48", "#fb7185", "#fecdd3"],
     rim: "#fb7185",
     bumpScale: 0.01,
@@ -326,8 +111,8 @@ const PLANET_CONFIGS = [
   {
     id: "design",
     kind: "gas",
-    radius: 0.66,
-    pos: [0.68, -1.32, -0.16],
+    radius: 0.78,
+    pos: [1.06, -1.68, -0.18],
     colors: ["#4e1f9c", "#8338e0", "#ab60f8", "#d6a4ff"],
     rim: "#c084fc",
     bumpScale: 0.01,
@@ -351,7 +136,12 @@ const PAIR_INDICES = [
   [0, 5],
 ];
 
-function HeroPlanets3D({ hoveredPlanet, onHoverChange }) {
+function HeroPlanets3D({
+  hoveredPlanet,
+  onHoverChange,
+  scrollProgressRef,
+  hideAnchorPlanet = false,
+}) {
   const mountRef = useRef(null);
   const externalHoverRef = useRef(null);
   const [fallback, setFallback] = useState(false);
@@ -388,8 +178,8 @@ function HeroPlanets3D({ hoveredPlanet, onHoverChange }) {
 
         const camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 80);
 
-        const fitRadius = 2.7;
-        let baseCameraZ = 8.6;
+        const fitRadius = 2.95;
+        let baseCameraZ = 9.2;
 
         const updateCameraFraming = (w, h) => {
           const aspect = w / h;
@@ -424,19 +214,19 @@ function HeroPlanets3D({ hoveredPlanet, onHoverChange }) {
         canvas.setAttribute("aria-hidden", "true");
         container.appendChild(canvas);
 
-        // Natural matte planetary lighting (no harsh plastic specular hotspot)
-        scene.add(new THREE.AmbientLight(0x6b7fa8, 0.52));
+        // Dimensional studio-inspired lighting: soft specular key + cool rim + violet fill
+        scene.add(new THREE.AmbientLight(0x7488b8, 0.48));
 
-        const keyLight = new THREE.DirectionalLight(0xfff6ea, 2.05);
-        keyLight.position.set(-4.5, 3.4, 5.2);
+        const keyLight = new THREE.DirectionalLight(0xfff7ee, 2.35);
+        keyLight.position.set(-4.2, 3.8, 5.6);
         scene.add(keyLight);
 
-        const rimCyan = new THREE.DirectionalLight(0x7ec8e8, 0.45);
-        rimCyan.position.set(5, 2.2, -3.2);
+        const rimCyan = new THREE.DirectionalLight(0x76d6f0, 0.65);
+        rimCyan.position.set(5.2, 2.4, -3.0);
         scene.add(rimCyan);
 
-        const rimViolet = new THREE.DirectionalLight(0xa382d6, 0.35);
-        rimViolet.position.set(2, -4.5, -2.8);
+        const rimViolet = new THREE.DirectionalLight(0xb084f5, 0.48);
+        rimViolet.position.set(1.8, -4.6, -2.4);
         scene.add(rimViolet);
 
         const geometries = [];
@@ -446,9 +236,9 @@ function HeroPlanets3D({ hoveredPlanet, onHoverChange }) {
         const root = new THREE.Group();
         scene.add(root);
 
-        const sphereGeo = new THREE.SphereGeometry(1, 36, 28);
-        const atmoGeo = new THREE.SphereGeometry(1.015, 28, 22);
-        const haloGeo = new THREE.SphereGeometry(1.09, 28, 22);
+        const sphereGeo = new THREE.SphereGeometry(1, 32, 24);
+        const atmoGeo = new THREE.SphereGeometry(1.015, 22, 16);
+        const haloGeo = new THREE.SphereGeometry(1.09, 22, 16);
         geometries.push(sphereGeo, atmoGeo, haloGeo);
 
         const hitMeshes = [];
@@ -456,19 +246,26 @@ function HeroPlanets3D({ hoveredPlanet, onHoverChange }) {
           const group = new THREE.Group();
           group.position.set(cfg.pos[0], cfg.pos[1], cfg.pos[2]);
 
-          const { map, bumpMap } = createPlanetMaps(THREE, cfg, maxAniso);
-          textures.push(map, bumpMap);
+          const isAnchor = cfg.id === "web";
+          const isExternalAnchor = isAnchor && hideAnchorPlanet;
+          const { map, bumpMap } = isExternalAnchor
+            ? { map: null, bumpMap: null }
+            : createPlanetMaps(THREE, cfg, maxAniso);
+          if (map) textures.push(map);
+          if (bumpMap) textures.push(bumpMap);
 
-          // Matte natural planetary surface — no glossy plastic clearcoat!
+          // Satin-gloss dimensional surface with natural specular highlight & soft shadow
           const mat = new THREE.MeshStandardMaterial({
             map,
             emissiveMap: map,
             emissive: new THREE.Color(cfg.rim),
-            emissiveIntensity: 0.06,
+            emissiveIntensity: isAnchor ? 0.08 : 0.055,
             bumpMap,
-            bumpScale: cfg.bumpScale,
-            roughness: 0.88,
-            metalness: 0.0,
+            bumpScale: 0.005,
+            roughness: isAnchor ? 0.36 : 0.42,
+            metalness: 0.08,
+            colorWrite: !isExternalAnchor,
+            depthWrite: !isExternalAnchor,
           });
           materials.push(mat);
 
@@ -478,18 +275,20 @@ function HeroPlanets3D({ hoveredPlanet, onHoverChange }) {
           group.add(mesh);
           hitMeshes.push(mesh);
 
-          // Very subtle atmospheric limb scatter
-          const atmoMat = createAtmosphereMaterial(THREE, cfg.rim, 0.22);
+          // Restrained atmospheric limb scatter
+          const atmoMat = createAtmosphereMaterial(THREE, cfg.rim, isAnchor ? 0.3 : 0.24);
           materials.push(atmoMat);
           const atmoMesh = new THREE.Mesh(atmoGeo, atmoMat);
           atmoMesh.scale.setScalar(cfg.radius);
+          atmoMesh.visible = !isExternalAnchor;
           group.add(atmoMesh);
 
           // Whisper-soft outer edge feather
-          const haloMat = createOuterHaloMaterial(THREE, cfg.rim, 0.08);
+          const haloMat = createOuterHaloMaterial(THREE, cfg.rim, isAnchor ? 0.11 : 0.08);
           materials.push(haloMat);
           const haloMesh = new THREE.Mesh(haloGeo, haloMat);
           haloMesh.scale.setScalar(cfg.radius);
+          haloMesh.visible = !isExternalAnchor;
           group.add(haloMesh);
 
           // High-resolution banded ring for the Orange Digital Strategy planet
@@ -526,7 +325,7 @@ function HeroPlanets3D({ hoveredPlanet, onHoverChange }) {
           }
 
           root.add(group);
-          return { cfg, group, mesh, atmoMat, haloMat, ringMesh, scale: 1 };
+          return { cfg, group, mesh, mat, atmoMat, haloMat, ringMesh, scale: 1, extraRot: 0 };
         });
 
         // Ultra-subtle connecting vectors between planets
@@ -562,6 +361,65 @@ function HeroPlanets3D({ hoveredPlanet, onHoverChange }) {
         });
 
         // Sharp sparse multi-depth stars
+        const isMobile = window.innerWidth < 768;
+
+        // Delicate tilted elliptical orbital rings & luminous satellites
+        const orbitConfigs = isMobile
+          ? [{ rx: 1.96, ry: 1.02, rotX: 0.56, rotY: 0.2, rotZ: -0.22, color: 0x6ea8ff, opacity: 0.14 }]
+          : [
+              { rx: 2.02, ry: 1.08, rotX: 0.54, rotY: 0.18, rotZ: -0.24, color: 0x6ea8ff, opacity: 0.15 },
+              { rx: 2.74, ry: 1.48, rotX: 0.36, rotY: -0.28, rotZ: 0.32, color: 0xa78bfa, opacity: 0.11 },
+            ];
+
+        const satGeo = new THREE.SphereGeometry(0.032, 10, 8);
+        geometries.push(satGeo);
+
+        const orbitSystems = orbitConfigs.map((oc) => {
+          const curve = new THREE.EllipseCurve(0, 0, oc.rx, oc.ry, 0, Math.PI * 2, false, 0);
+          const pts2d = curve.getPoints(96);
+          const pts3d = pts2d.map((pt) => new THREE.Vector3(pt.x, pt.y, 0));
+          const ringGeo = new THREE.BufferGeometry().setFromPoints(pts3d);
+          geometries.push(ringGeo);
+
+          const ringMat = new THREE.LineBasicMaterial({
+            color: oc.color,
+            transparent: true,
+            opacity: oc.opacity,
+          });
+          materials.push(ringMat);
+
+          const pivot = new THREE.Group();
+          pivot.position.set(-0.1, 0.04, 0.14);
+          pivot.rotation.set(oc.rotX, oc.rotY, oc.rotZ);
+          pivot.add(new THREE.LineLoop(ringGeo, ringMat));
+          root.add(pivot);
+
+          return { pivot, rx: oc.rx, ry: oc.ry };
+        });
+
+        const satSpecs = isMobile
+          ? [
+              { orbitIdx: 0, speed: 0.34, phase: 0.4, color: 0x9be7ff },
+              { orbitIdx: 0, speed: -0.26, phase: 3.5, color: 0xc4b5fd },
+            ]
+          : [
+              { orbitIdx: 0, speed: 0.34, phase: 0.4, color: 0x9be7ff },
+              { orbitIdx: 0, speed: -0.26, phase: 3.5, color: 0xfde68a },
+              { orbitIdx: 1, speed: 0.22, phase: 1.9, color: 0xc4b5fd },
+            ];
+
+        const satellites = satSpecs.map((spec) => {
+          const sMat = new THREE.MeshBasicMaterial({
+            color: spec.color,
+            transparent: true,
+            opacity: 0.9,
+          });
+          materials.push(sMat);
+          const sMesh = new THREE.Mesh(satGeo, sMat);
+          orbitSystems[spec.orbitIdx].pivot.add(sMesh);
+          return { mesh: sMesh, spec, orbit: orbitSystems[spec.orbitIdx] };
+        });
+
         const createStars = (count, sx, sy, zMin, zMax, size, opacity) => {
           const pos = new Float32Array(count * 3);
           for (let i = 0; i < count; i += 1) {
@@ -585,12 +443,12 @@ function HeroPlanets3D({ hoveredPlanet, onHoverChange }) {
           return pts;
         };
 
-        const isMobile = window.innerWidth < 768;
         const farStars = createStars(isMobile ? 32 : 68, 10, 6.8, -5.5, -2.2, 0.025, 0.46);
         const nearStars = createStars(isMobile ? 12 : 24, 7.2, 5.2, 0.6, 2.2, 0.032, 0.54);
 
         const raycaster = new THREE.Raycaster();
         const pointerNdc = new THREE.Vector2(99, 99);
+        let pendingRaycast = false;
         let hoveredId = null;
         let pointerX = 0;
         let pointerY = 0;
@@ -611,24 +469,35 @@ function HeroPlanets3D({ hoveredPlanet, onHoverChange }) {
           pointerNdc.set(nx, ny);
           pointerX = THREE.MathUtils.clamp(nx, -1, 1);
           pointerY = THREE.MathUtils.clamp(ny, -1, 1);
-
-          raycaster.setFromCamera(pointerNdc, camera);
-          const hits = raycaster.intersectObjects(hitMeshes, false);
-          const nextId = hits.length > 0 ? hits[0].object.userData.planetId : null;
-          if (nextId !== hoveredId) {
-            hoveredId = nextId;
-            onHoverChange?.(nextId);
-          }
+          pendingRaycast = true;
         };
 
         const handlePointerLeave = () => {
           pointerNdc.set(99, 99);
           pointerX = 0;
           pointerY = 0;
+          pendingRaycast = false;
+          container.style.cursor = "";
           if (hoveredId !== null) {
             hoveredId = null;
             onHoverChange?.(null);
           }
+        };
+
+        // Lightweight touch tap selection on mobile/tablet
+        const handlePointerDown = (event) => {
+          if (event.pointerType === "mouse") return;
+          const rect = container.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+          const ny = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+          pointerNdc.set(nx, ny);
+          raycaster.setFromCamera(pointerNdc, camera);
+          const hits = raycaster.intersectObjects(hitMeshes, false);
+          const tappedId = hits.length > 0 ? hits[0].object.userData.planetId : null;
+          const nextId = tappedId && tappedId === hoveredId ? null : tappedId;
+          hoveredId = nextId;
+          onHoverChange?.(nextId);
         };
 
         const handleResize = () => {
@@ -651,43 +520,66 @@ function HeroPlanets3D({ hoveredPlanet, onHoverChange }) {
           smoothX += (pointerX - smoothX) * damp;
           smoothY += (pointerY - smoothY) * damp;
 
+          const sp = scrollProgressRef?.current ?? 0;
+
           camera.position.x = smoothX * 0.34;
-          camera.position.y = 0.08 - smoothY * 0.22;
-          camera.position.z = baseCameraZ + (1 - eased) * 0.7;
+          camera.position.y = 0.08 - smoothY * 0.22 - sp * 0.24;
+          camera.position.z = baseCameraZ + (1 - eased) * 0.7 + sp * 0.72;
           camera.lookAt(0.08, 0.0, 0);
 
-          root.rotation.y = smoothX * 0.09;
-          root.rotation.x = -smoothY * 0.05;
+          root.rotation.y = smoothX * 0.09 + sp * 0.42;
+          root.rotation.x = -smoothY * 0.05 + sp * 0.14;
 
           const activeHover = hoveredId || externalHoverRef.current;
 
           planets.forEach((p, idx) => {
-            const { cfg, group, mesh, atmoMat, haloMat, ringMesh } = p;
-            const orbitX = Math.cos(t * cfg.floatSpeed * 0.55 + cfg.phase) * cfg.orbitR;
-            const orbitZ = Math.sin(t * cfg.floatSpeed * 0.55 + cfg.phase) * cfg.orbitR * 0.6;
+            const { cfg, group, mesh, mat, atmoMat, haloMat, ringMesh } = p;
+            const isAnchor = cfg.id === "web";
+            const dir = idx % 2 === 0 ? 1 : -1;
+            const motionScale = isMobile ? 0.65 : 1;
+            const scrollExpand = isAnchor ? 1 : 1 + sp * 0.14;
+            const orbitX = Math.cos(t * cfg.floatSpeed * 0.55 * dir + cfg.phase) * cfg.orbitR * motionScale;
+            const orbitZ = Math.sin(t * cfg.floatSpeed * 0.55 * dir + cfg.phase) * cfg.orbitR * 0.65 * motionScale;
 
             group.position.x =
-              cfg.pos[0] + orbitX + Math.cos(t * cfg.floatSpeed * 0.6 + cfg.phase) * cfg.driftAmp;
+              cfg.pos[0] * scrollExpand + orbitX + Math.cos(t * cfg.floatSpeed * 0.58 + cfg.phase) * cfg.driftAmp * motionScale;
             group.position.y =
-              cfg.pos[1] + Math.sin(t * cfg.floatSpeed + cfg.phase) * cfg.floatAmp;
+              cfg.pos[1] * scrollExpand + Math.sin(t * cfg.floatSpeed + cfg.phase) * cfg.floatAmp * motionScale;
             group.position.z = cfg.pos[2] + orbitZ;
 
-            mesh.rotation.y = t * cfg.rotSpeed;
+            const isHighlighted = activeHover === cfg.id;
+            if (isHighlighted) {
+              p.extraRot += dt * 1.1;
+            }
+            mesh.rotation.y = t * cfg.rotSpeed + p.extraRot;
             mesh.rotation.x = Math.sin(t * 0.14 + idx) * 0.06;
 
             if (ringMesh) {
-              ringMesh.rotation.z = -0.2 + Math.sin(t * 0.2) * 0.06;
+              ringMesh.rotation.z = -0.2 + Math.sin(t * 0.2) * 0.06 + sp * 0.18;
             }
 
-            const isHighlighted = activeHover === cfg.id;
-            const targetScale = (0.82 + eased * 0.18) * (isHighlighted ? 1.08 : 1);
+            const targetScale = (0.82 + eased * 0.18) * (isHighlighted ? 1.16 : 1);
             p.scale += (targetScale - p.scale) * damp;
             group.scale.setScalar(p.scale);
 
+            const baseEmissive = isAnchor ? 0.08 : 0.055;
+            const baseAtmo = isAnchor ? 0.3 : 0.24;
+            const baseHalo = isAnchor ? 0.11 : 0.08;
+            mat.emissiveIntensity += ((isHighlighted ? 0.24 : baseEmissive) - mat.emissiveIntensity) * damp;
             atmoMat.uniforms.uIntensity.value +=
-              ((isHighlighted ? 0.38 : 0.22) - atmoMat.uniforms.uIntensity.value) * damp;
+              ((isHighlighted ? 0.56 : baseAtmo) - atmoMat.uniforms.uIntensity.value) * damp;
             haloMat.uniforms.uIntensity.value +=
-              ((isHighlighted ? 0.16 : 0.08) - haloMat.uniforms.uIntensity.value) * damp;
+              ((isHighlighted ? 0.24 : baseHalo) - haloMat.uniforms.uIntensity.value) * damp;
+          });
+
+          // Animate satellites smoothly along their tilted elliptical orbital paths
+          satellites.forEach(({ mesh, spec, orbit }) => {
+            const angle = t * spec.speed + spec.phase;
+            mesh.position.set(
+              Math.cos(angle) * orbit.rx,
+              Math.sin(angle) * orbit.ry,
+              0,
+            );
           });
 
           const attr = lineGeo.attributes.position;
@@ -699,7 +591,7 @@ function HeroPlanets3D({ hoveredPlanet, onHoverChange }) {
           });
           attr.needsUpdate = true;
 
-          lineMat.opacity = 0.14 + Math.sin(t * 0.65) * 0.06;
+          lineMat.opacity = (activeHover ? 0.28 : 0.14) + Math.sin(t * 0.65) * 0.05;
 
           pulses.forEach(({ mesh, a, b, speed, offset }) => {
             const progress = (t * speed + offset) % 1;
@@ -715,6 +607,18 @@ function HeroPlanets3D({ hoveredPlanet, onHoverChange }) {
           nearStars.rotation.y = t * 0.02 + smoothX * 0.06;
           nearStars.position.y = -smoothY * 0.1;
           nearStars.material.opacity = 0.5 + Math.cos(t * 0.7) * 0.08;
+
+          if (pendingRaycast) {
+            pendingRaycast = false;
+            raycaster.setFromCamera(pointerNdc, camera);
+            const hits = raycaster.intersectObjects(hitMeshes, false);
+            const nextId = hits.length > 0 ? hits[0].object.userData.planetId : null;
+            if (nextId !== hoveredId) {
+              hoveredId = nextId;
+              container.style.cursor = nextId ? "pointer" : "";
+              onHoverChange?.(nextId);
+            }
+          }
 
           renderer.render(scene, camera);
         };
@@ -782,6 +686,7 @@ function HeroPlanets3D({ hoveredPlanet, onHoverChange }) {
 
         container.addEventListener("pointermove", handlePointerMove);
         container.addEventListener("pointerleave", handlePointerLeave);
+        container.addEventListener("pointerdown", handlePointerDown);
         document.addEventListener("visibilitychange", handleVisibilityChange);
         motionQuery.addEventListener("change", handleMotionChange);
 
@@ -791,6 +696,7 @@ function HeroPlanets3D({ hoveredPlanet, onHoverChange }) {
           stopLoop();
           container.removeEventListener("pointermove", handlePointerMove);
           container.removeEventListener("pointerleave", handlePointerLeave);
+          container.removeEventListener("pointerdown", handlePointerDown);
           document.removeEventListener("visibilitychange", handleVisibilityChange);
           motionQuery.removeEventListener("change", handleMotionChange);
           geometries.forEach((g) => g.dispose());
@@ -808,17 +714,28 @@ function HeroPlanets3D({ hoveredPlanet, onHoverChange }) {
       }
     };
 
-    init();
+    // Defer WebGL initialization past first paint so hero text & CTAs render instantly
+    let idleHandle = null;
+    let timeoutHandle = null;
+    if (typeof window.requestIdleCallback === "function") {
+      idleHandle = window.requestIdleCallback(() => init(), { timeout: 300 });
+    } else {
+      timeoutHandle = window.setTimeout(() => init(), 80);
+    }
 
     return () => {
       disposed = true;
+      if (idleHandle !== null && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleHandle);
+      }
+      if (timeoutHandle !== null) window.clearTimeout(timeoutHandle);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       resizeObserver?.disconnect();
       intersectionObserver?.disconnect();
       cleanupFns.forEach((fn) => fn());
       cleanupFns = [];
     };
-  }, [onHoverChange]);
+  }, [onHoverChange, scrollProgressRef, hideAnchorPlanet]);
 
   if (fallback) {
     return (

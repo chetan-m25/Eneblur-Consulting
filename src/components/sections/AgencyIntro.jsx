@@ -1,6 +1,10 @@
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import "../../styles/AgencyIntro.css";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const capabilities = [
   {
@@ -109,7 +113,7 @@ function resetOrbPointerStyles(element) {
   });
 }
 
-function AgencyIntro() {
+function AgencyIntro({ planetJourneyActive = false }) {
   const sectionRef = useRef(null);
   const statsRef = useRef(null);
   const pointerFrameRef = useRef(null);
@@ -314,11 +318,70 @@ function AgencyIntro() {
     resetOrbPointerStyles(event.currentTarget);
   }
 
+  // Scroll-linked staggered reveal of orbital rings & capability labels as the planet settles
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return undefined;
+
+    const mm = gsap.matchMedia();
+
+    mm.add(
+      {
+        isReduced: "(prefers-reduced-motion: reduce)",
+        isMotion: "(prefers-reduced-motion: no-preference)",
+      },
+      (context) => {
+        const { isReduced } = context.conditions;
+        const labels = Array.from(
+          section.querySelectorAll(".agency-intro__capability"),
+        );
+        const orbits = Array.from(
+          section.querySelectorAll(".agency-intro__orbit"),
+        );
+        if (!labels.length) return undefined;
+
+        if (isReduced) {
+          gsap.set(labels, { opacity: 1, scale: 1, y: 0 });
+          gsap.set(orbits, { opacity: 1, scale: 1 });
+          return undefined;
+        }
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: section,
+            start: "top 44%",
+            end: "top 4%",
+            scrub: 0.45,
+          },
+        });
+
+        tl.fromTo(
+          orbits,
+          { opacity: 0, scale: 0.86 },
+          { opacity: 1, scale: 1, duration: 0.42, stagger: 0.08, ease: "power2.out" },
+          0,
+        );
+
+        tl.fromTo(
+          labels,
+          { opacity: 0, scale: 0.82, y: 14 },
+          { opacity: 1, scale: 1, y: 0, duration: 0.34, stagger: 0.13, ease: "power3.out" },
+          0.38,
+        );
+
+        return undefined;
+      },
+      section,
+    );
+
+    return () => mm.revert();
+  }, []);
+
   return (
     <section
       ref={sectionRef}
       aria-labelledby="agency-intro-heading"
-      className={`agency-intro${
+      className={`agency-intro${planetJourneyActive ? " agency-intro--planet-journey" : ""}${
         typeof IntersectionObserver === "undefined"
           ? " agency-intro--visible agency-intro--in-view"
           : ""
@@ -360,17 +423,51 @@ function AgencyIntro() {
                   y2="240"
                   gradientUnits="userSpaceOnUse"
                 >
-                  <stop stopColor="#22d3ee" stopOpacity="0.2" />
-                  <stop offset="0.48" stopColor="#7c3aed" stopOpacity="0.72" />
+                  <stop stopColor="#22d3ee" stopOpacity="0.18" />
+                  <stop offset="0.5" stopColor="#7c3aed" stopOpacity="0.58" />
                   <stop offset="1" stopColor="#60a5fa" stopOpacity="0.28" />
                 </linearGradient>
+                <linearGradient
+                  id="agency-intro-plane-a"
+                  x1="36"
+                  y1="140"
+                  x2="444"
+                  y2="340"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop stopColor="#35c9dc" stopOpacity="0.46" />
+                  <stop offset="0.5" stopColor="#3868f5" stopOpacity="0.18" />
+                  <stop offset="1" stopColor="#9138e8" stopOpacity="0.42" />
+                </linearGradient>
               </defs>
-              <path d="M240 240 240 28M240 240 458 112M240 240 458 368M240 240 240 452M240 240 22 240" />
-              <circle cx="240" cy="28" r="3" />
-              <circle cx="458" cy="112" r="3" />
-              <circle cx="458" cy="368" r="3" />
-              <circle cx="240" cy="452" r="3" />
-              <circle cx="22" cy="240" r="3" />
+              {/* Layered elliptical orbital planes matching the Hero's 3D planetary system */}
+              <ellipse
+                cx="240"
+                cy="240"
+                rx="206"
+                ry="108"
+                transform="rotate(-22 240 240)"
+                stroke="url(#agency-intro-plane-a)"
+                strokeWidth="1.2"
+                strokeDasharray="none"
+              />
+              <ellipse
+                cx="240"
+                cy="240"
+                rx="184"
+                ry="88"
+                transform="rotate(28 240 240)"
+                stroke="rgba(168, 85, 247, 0.34)"
+                strokeWidth="1"
+                strokeDasharray="4 7"
+              />
+              {/* Delicate trajectory lines & luminous anchor nodes connecting the 5 services */}
+              <path d="M240 240 240 42M240 240 436 128M240 240 436 352M240 240 240 438M240 240 44 240" />
+              <circle cx="240" cy="42" r="3.5" />
+              <circle cx="436" cy="128" r="3.5" />
+              <circle cx="436" cy="352" r="3.5" />
+              <circle cx="240" cy="438" r="3.5" />
+              <circle cx="44" cy="240" r="3.5" />
             </svg>
 
             <div className="agency-intro__core">

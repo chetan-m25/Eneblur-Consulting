@@ -4,6 +4,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  contain: layout paint;
   color: var(--agency-text);
   background: linear-gradient(
     160deg,
@@ -25,24 +26,99 @@
     radial-gradient(ellipse 70% 68% at 86% 68%, rgba(145, 56, 232, 0.17) 0%, rgba(56, 104, 245, 0.06) 46%, transparent 72%);
 }
 
-/* Full-width multi-depth star field */
+/* Multi-depth star field strictly contained within the hero */
 .hero-pl__stars {
   position: absolute;
-  inset: -1rem;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
 }
 
+/* Contained static SVG trajectories — fades softly on ultra-wide screens */
 .hero-pl__cosmic-paths {
   position: absolute;
   inset: 0;
   z-index: -1;
   width: 100%;
+  max-width: 112rem;
   height: 100%;
+  margin-inline: auto;
   pointer-events: none;
   opacity: 0.78;
-  transform: translate3d(calc(var(--hx) * 6px), calc(var(--hy) * 5px), 0);
-  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  transform: translate3d(calc(var(--hx) * 5px), calc(var(--hy) * 4px), 0);
+}
+
+/* Lightweight GPU-only drifting nodes replacing SMIL animateMotion */
+.hero-pl__arc-dots {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  max-width: 112rem;
+  height: 100%;
+  margin-inline: auto;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-pl__arc-dot {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  will-change: transform, opacity;
+}
+
+.hero-pl__arc-dot--blue {
+  left: 8%;
+  top: 66%;
+  background: #7be8f6;
+  animation: hero-dot-blue 9s linear infinite;
+}
+
+.hero-pl__arc-dot--violet {
+  left: 10%;
+  top: 30%;
+  background: #c084fc;
+  animation: hero-dot-violet 11.5s linear infinite;
+}
+
+@keyframes hero-dot-blue {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  12%,
+  84% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(84vw, -36vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes hero-dot-violet {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  12%,
+  84% {
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(80vw, 32vh, 0);
+    opacity: 0;
+  }
+}
+
+.hero-pl.is-paused .hero-pl__stars--near,
+.hero-pl.is-paused .hero-pl__arc-dot,
+.hero-pl.is-paused .hero-pl__scroll-cue i {
+  animation-play-state: paused;
 }
 
 .hero-pl__stars--mid {
@@ -115,7 +191,6 @@
 /* LEFT: 3-line Hello Updigital-inspired typography */
 .hero-pl__copy {
   position: relative;
-  z-index: 2;
   max-width: 42rem;
 }
 
@@ -168,12 +243,21 @@
   will-change: transform;
 }
 
-/* Clean outline hiding Sora's internal overlapping letter paths */
+.hero-pl__line--outline .hero-pl__mask {
+  padding-right: 0.14em;
+}
+
+/* Clean editorial italic serif outline — subtle transparent cool-white interior */
 .hero-pl__word--outline {
-  color: #080d20;
-  -webkit-text-fill-color: #080d20;
-  -webkit-text-stroke: 2px rgba(247, 247, 255, 0.78);
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: #05070c;
+  -webkit-text-fill-color: #05070c;
+  -webkit-text-stroke: 1.35px rgba(247, 247, 255, 0.78);
   paint-order: stroke fill;
+  mix-blend-mode: screen;
 }
 
 .hero-pl__word--solid {
@@ -331,12 +415,13 @@
 /* Understated editorial hairline service labels (not dashboard badges) */
 .hero-pl__label {
   position: absolute;
+  z-index: 3;
   display: none;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.18rem 0.15rem 0.2rem 0.55rem;
+  padding: 0.18rem 0.25rem 0.2rem 0.55rem;
   border-left: 1.5px solid rgba(182, 188, 208, 0.32);
-  color: rgba(226, 232, 255, 0.7);
+  color: rgba(226, 232, 255, 0.72);
   font-family: var(--font-heading);
   font-size: 0.62rem;
   font-weight: 600;
@@ -347,13 +432,15 @@
   transition:
     color 220ms ease,
     border-color 220ms ease,
-    transform 220ms ease;
+    transform 220ms ease,
+    text-shadow 220ms ease;
 }
 
 .hero-pl__label.is-highlighted {
   color: #ffffff;
   border-left-color: var(--agency-cyan);
-  transform: translateX(3px);
+  text-shadow: 0 0 14px rgba(53, 201, 220, 0.45);
+  transform: translateX(5px);
 }
 
 .hero-pl__label-dot {
@@ -363,23 +450,23 @@
 }
 
 .hero-pl__label--web {
-  top: 22%;
-  left: 28%;
+  top: 28%;
+  left: 37%;
 }
 .hero-pl__label--web .hero-pl__label-dot {
   background: #3868f5;
 }
 
 .hero-pl__label--social {
-  top: 12%;
-  left: 2%;
+  top: 8%;
+  left: 0;
 }
 .hero-pl__label--social .hero-pl__label-dot {
   background: #fb7185;
 }
 
 .hero-pl__label--seo {
-  top: 4%;
+  top: 2%;
   right: 2%;
 }
 .hero-pl__label--seo .hero-pl__label-dot {
@@ -387,7 +474,7 @@
 }
 
 .hero-pl__label--mobile {
-  bottom: 9%;
+  bottom: 6%;
   left: 0;
 }
 .hero-pl__label--mobile .hero-pl__label-dot {
@@ -395,15 +482,15 @@
 }
 
 .hero-pl__label--design {
-  bottom: 2%;
-  left: 48%;
+  bottom: 0;
+  left: 50%;
 }
 .hero-pl__label--design .hero-pl__label-dot {
   background: #a855f7;
 }
 
 .hero-pl__label--marketing {
-  top: 28%;
+  top: 24%;
   right: 0;
 }
 .hero-pl__label--marketing .hero-pl__label-dot {
@@ -472,6 +559,84 @@
   }
 }
 
+@media (max-width: 599px) {
+  .hero-pl__stage {
+    height: 25.5rem;
+    padding-block: 3.1rem 3.2rem;
+  }
+
+  .hero-pl__label {
+    display: inline-flex;
+    gap: 0.34rem;
+    padding: 0.14rem 0.18rem 0.16rem 0.42rem;
+    font-size: 0.52rem;
+    letter-spacing: 0.055em;
+    line-height: 1.2;
+  }
+
+  .hero-pl__label-dot {
+    width: 0.3rem;
+    height: 0.3rem;
+    flex: 0 0 auto;
+  }
+
+  .hero-pl__label.is-highlighted {
+    transform: translateY(-1px);
+  }
+
+  /* Top orbital band — clearly above red & green planets */
+  .hero-pl__label--social {
+    top: 0.25rem;
+    left: 0;
+  }
+
+  .hero-pl__label--seo {
+    top: 0.25rem;
+    right: 0;
+  }
+
+  /* Upper-center anchor — directly associated with central blue planet */
+  .hero-pl__label--web {
+    top: 1.85rem;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .hero-pl__label--web.is-highlighted {
+    transform: translateX(-50%) translateY(-1px);
+  }
+
+  /* Lower-mid right anchor — associated with orange Saturn planet */
+  .hero-pl__label--marketing {
+    top: auto;
+    bottom: 1.9rem;
+    right: 0;
+  }
+
+  /* Bottom orbital band — clearly below cyan & violet planets */
+  .hero-pl__label--mobile {
+    bottom: 0.25rem;
+    left: 0;
+  }
+
+  .hero-pl__label--design {
+    bottom: 0.25rem;
+    left: auto;
+    right: 0;
+  }
+}
+
+@media (min-width: 390px) and (max-width: 599px) {
+  .hero-pl__stage {
+    height: 26.5rem;
+  }
+
+  .hero-pl__label {
+    font-size: 0.57rem;
+    letter-spacing: 0.075em;
+  }
+}
+
 @media (min-width: 600px) {
   .hero-pl__outer {
     padding-inline: 1.5rem;
@@ -486,7 +651,7 @@
   }
 
   .hero-pl__word--outline {
-    -webkit-text-stroke-width: 2.5px;
+    -webkit-text-stroke-width: 1.6px;
   }
 }
 
@@ -549,13 +714,14 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hero-pl__stars--near,
+  .hero-pl__arc-dot,
   .hero-pl__kw--in,
   .hero-pl__kw--out,
   .hero-pl__scroll-cue i {
     animation: none;
   }
 
-  .hero-pl__arc-pulse {
+  .hero-pl__arc-dots {
     display: none;
   }
 

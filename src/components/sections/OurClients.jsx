@@ -59,6 +59,8 @@ function MarqueeRow({ logos, direction, rowKey }) {
               <img
                 src={src}
                 alt={alt}
+                width="168"
+                height="64"
                 loading="lazy"
                 decoding="async"
                 draggable="false"
@@ -78,6 +80,8 @@ function MarqueeRow({ logos, direction, rowKey }) {
               <img
                 src={src}
                 alt=""
+                width="168"
+                height="64"
                 loading="lazy"
                 decoding="async"
                 draggable="false"
