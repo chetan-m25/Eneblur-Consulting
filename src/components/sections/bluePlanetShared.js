@@ -2,12 +2,12 @@
 export const BLUE_PLANET_CONFIG = {
   id: "web",
   kind: "gas",
-  radius: 1.06,
-  pos: [-0.1, 0.04, 0.14],
-  colors: ["#143ec2", "#255df0", "#4d82fb", "#8cb6ff"],
-  rim: "#5f98ff",
-  bumpScale: 0.005,
-  roughness: 0.36,
+  radius: 1.18,
+  pos: [-0.08, 0.04, 0.14],
+  colors: ["#12337d", "#1f55b8", "#4482e0", "#8ab8f2", "#dcecff"],
+  rim: "#6ba5ff",
+  bumpScale: 0.012,
+  roughness: 0.62,
   rotSpeed: 0.12,
   floatSpeed: 0.4,
   floatAmp: 0.09,
@@ -77,10 +77,10 @@ function samplePalette(palette, t) {
   ];
 }
 
-// 100% seamlessly tileable-X procedural planet surface + bump map (zero vertical seam)
+// 100% seamlessly tileable-X high-detail procedural planet surface + bump map
 export function createPlanetMaps(THREE, cfg, maxAniso) {
-  const W = 256;
-  const H = 128;
+  const W = 512;
+  const H = 256;
 
   const albedoCanvas = document.createElement("canvas");
   albedoCanvas.width = W;
@@ -96,45 +96,67 @@ export function createPlanetMaps(THREE, cfg, maxAniso) {
 
   const noiseA = makeNoise2D(cfg.seed);
   const noiseB = makeNoise2D(cfg.seed + 17);
+  const noiseC = makeNoise2D(cfg.seed + 41);
   const palette = cfg.colors.map(parseHex);
 
   for (let y = 0; y < H; y += 1) {
     const v = y / (H - 1);
     const pole = Math.abs(v - 0.5) * 2;
-    const latBand = Math.sin(v * Math.PI * (cfg.kind === "gas" ? 7 : 3));
+    const latBand = Math.sin(v * Math.PI * (cfg.kind === "gas" ? 8 : 3.5));
+    const latFine = Math.sin(v * Math.PI * 16);
 
     for (let x = 0; x < W; x += 1) {
       const u = x / W;
-      const warpX = (noiseB(u, v, 4, 2) - 0.5) * (cfg.kind === "gas" ? 0.22 : 0.14);
-      const warpY = (noiseB(u + 0.5, v, 4, 3) - 0.5) * 0.12;
+      const warpX =
+        (noiseB(u, v, 4, 2) - 0.5) * (cfg.kind === "gas" ? 0.24 : 0.16);
+      const warpY = (noiseB(u + 0.5, v, 4, 3) - 0.5) * 0.14;
+      const uW = u + warpX;
+      const vW = Math.max(0, Math.min(1, v + warpY));
+
       const n1 = noiseA(
-        u + warpX,
-        Math.max(0, Math.min(1, v + warpY)),
+        uW,
+        vW,
         cfg.kind === "gas" ? 4 : 6,
-        cfg.kind === "gas" ? 6 : 4,
+        cfg.kind === "gas" ? 7 : 4,
       );
-      const n2 = noiseB(u, v, 10, 6);
+      const n2 = noiseB(uW, vW, 11, 7);
+      const n3 = noiseC(u, v, 20, 12);
 
       let elev;
+      let cloudWisp = 0;
       if (cfg.kind === "gas") {
-        elev = n1 * 0.62 + n2 * 0.22 + (latBand * 0.5 + 0.5) * 0.16;
+        // Swirling zonal bands + subtle turbulent eddies
+        const zonal = latBand * 0.5 + 0.5;
+        const fine = latFine * 0.5 + 0.5;
+        elev = n1 * 0.48 + n2 * 0.22 + zonal * 0.18 + fine * 0.06 + n3 * 0.06;
+        cloudWisp = Math.max(0, (n3 - 0.56) * 0.28);
       } else if (cfg.kind === "earthlike") {
-        elev = n1 * 0.72 + n2 * 0.28;
-        elev = elev * 0.92 + (1 - pole * pole) * 0.08;
+        // Distinct oceanic/continental landmasses with subtle drifting cloud wisps
+        elev = n1 * 0.62 + n2 * 0.24 + n3 * 0.14;
+        elev = elev * 0.9 + (1 - pole * pole) * 0.1;
+        cloudWisp = Math.max(0, (noiseC(u + 0.18, v, 8, 6) - 0.58) * 0.55);
+      } else if (cfg.kind === "ice") {
+        // Smooth icy plains with subtle crystalline ridge variation
+        elev = n1 * 0.52 + n2 * 0.3 + n3 * 0.18;
+        const ridge = Math.abs(n2 - 0.5) * 2;
+        elev = elev * 0.8 + (1 - ridge) * 0.2;
       } else {
-        elev = n1 * 0.66 + n2 * 0.24 + (1 - Math.abs(v - 0.5) * 1.4) * 0.1;
+        elev = n1 * 0.62 + n2 * 0.24 + n3 * 0.14;
       }
 
-      elev = elev * (1 - pole * pole * 0.16) + pole * pole * 0.08;
+      // Soft natural polar darkening / frost shift
+      elev = elev * (1 - pole * pole * 0.16) + pole * pole * 0.07;
 
       const rgb = samplePalette(palette, elev);
       const idx = (y * W + x) * 4;
-      aImg.data[idx + 0] = rgb[0];
-      aImg.data[idx + 1] = rgb[1];
-      aImg.data[idx + 2] = rgb[2];
+      // Blend delicate atmospheric cloud wisps into albedo
+      const wispMix = Math.min(0.32, cloudWisp);
+      aImg.data[idx + 0] = Math.round(rgb[0] + (236 - rgb[0]) * wispMix);
+      aImg.data[idx + 1] = Math.round(rgb[1] + (244 - rgb[1]) * wispMix);
+      aImg.data[idx + 2] = Math.round(rgb[2] + (255 - rgb[2]) * wispMix);
       aImg.data[idx + 3] = 255;
 
-      const bv = Math.round(96 + elev * 72);
+      const bv = Math.round(80 + elev * 108);
       bImg.data[idx + 0] = bv;
       bImg.data[idx + 1] = bv;
       bImg.data[idx + 2] = bv;

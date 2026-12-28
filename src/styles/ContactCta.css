@@ -4,12 +4,8 @@
   overflow: hidden;
   padding: clamp(4.5rem, 7.5vw, 6.75rem) 1rem;
   color: var(--agency-text);
-  background: linear-gradient(
-    180deg,
-    var(--agency-navy) 0%,
-    var(--agency-midnight) 56%,
-    #0b0f22 100%
-  );
+  background-color: var(--agency-deep-space);
+  background-image: var(--agency-cosmic-bg);
 }
 
 .c-end__ambient {
@@ -18,9 +14,8 @@
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 18% 36%, rgba(56, 104, 245, 0.18), transparent 46%),
-    radial-gradient(ellipse at 82% 64%, rgba(145, 56, 232, 0.18), transparent 48%),
-    radial-gradient(ellipse at 52% 92%, rgba(53, 201, 220, 0.12), transparent 46%);
+    var(--agency-cosmic-stars),
+    var(--agency-cosmic-nebula);
 }
 
 .c-end__grid-lines {

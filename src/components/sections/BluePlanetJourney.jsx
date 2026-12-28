@@ -1,10 +1,14 @@
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef } from "react";
 import {
-  BLUE_PLANET_CONFIG,
-  createAtmosphereMaterial,
-  createOuterHaloMaterial,
-  createPlanetMaps,
+    BLUE_PLANET_CONFIG,
+    createAtmosphereMaterial,
+    createOuterHaloMaterial,
+    createPlanetMaps,
 } from "./bluePlanetShared";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const BASE_SIZE = 320;
 
@@ -90,11 +94,11 @@ function BluePlanetJourney({ heroHoverRef }) {
           map,
           emissiveMap: map,
           emissive: new THREE.Color(BLUE_PLANET_CONFIG.rim),
-          emissiveIntensity: 0.08,
+          emissiveIntensity: 0.065,
           bumpMap,
-          bumpScale: 0.005,
+          bumpScale: BLUE_PLANET_CONFIG.bumpScale ?? 0.012,
           roughness: BLUE_PLANET_CONFIG.roughness,
-          metalness: 0.08,
+          metalness: 0.02,
         });
 
         const group = new THREE.Group();
@@ -140,9 +144,15 @@ function BluePlanetJourney({ heroHoverRef }) {
           metrics.heroSize = Math.min(hRect.width, hRect.height) * (isMobile ? 0.4 : 0.375);
 
           // Exact visual centre of Agency Intro's left-side planetary container
-          metrics.introCx = iRect.left + sx + iRect.width * 0.5;
-          metrics.introCy = iRect.top + sy + iRect.height * 0.5;
-          metrics.introSize = iRect.width * 0.42;
+          // (subtract any active CSS entrance translate so it never snaps after reveal)
+          const iTransform = window.getComputedStyle(introVisual).transform;
+          const iOffset =
+            iTransform && iTransform !== "none" ? new DOMMatrix(iTransform) : null;
+          const iTx = iOffset ? iOffset.m41 : 0;
+          const iTy = iOffset ? iOffset.m42 : 0;
+          metrics.introCx = iRect.left - iTx + sx + iRect.width * 0.5;
+          metrics.introCy = iRect.top - iTy + sy + iRect.height * 0.5;
+          metrics.introSize = iRect.width * 0.44;
 
           // Long, gradual scroll distance — begins on first downward scroll,
           // finishes cleanly as Agency Intro's left visual centers in viewport.
@@ -179,7 +189,9 @@ function BluePlanetJourney({ heroHoverRef }) {
         let isTabVisible = !document.hidden;
         let smoothP = 0;
         let smoothScale = 1;
-        let extraRot = 0;
+        let spinAngle = 0.5 * 0.06;
+        let floatPhase = 0.5 * 0.45;
+        let elapsed = 0.5;
         let lastTime = performance.now();
 
         const updatePositionAndRender = (dt) => {
@@ -201,7 +213,8 @@ function BluePlanetJourney({ heroHoverRef }) {
           smoothP += (targetP - smoothP) * pDamp;
           const p = Math.abs(smoothP - targetP) < 0.0005 ? targetP : smoothP;
 
-          const isTraveling = p > 0.004 && p < 0.992;
+          // Smooth continuous blend near arrival (zero abrupt threshold jumps)
+          const arrivedMix = smootherstep(0.84, 1, p);
           const isArrived = p >= 0.992;
 
           // Fade out gently as Agency Intro exits toward Services
@@ -231,36 +244,37 @@ function BluePlanetJourney({ heroHoverRef }) {
           box.style.transform = `translate3d(${(vpX - BASE_SIZE / 2).toFixed(1)}px, ${(vpY - BASE_SIZE / 2).toFixed(1)}px, 0) scale(${cssScale.toFixed(4)})`;
           box.style.opacity = exitFade.toFixed(3);
 
-          // Rotation: ONLY during scroll travel OR while actively hovered.
-          // Stops cleanly once settled in Agency Intro!
-          if (isHoverActive) {
-            extraRot += dt * 0.95;
-          }
-          mesh.rotation.y = p * Math.PI * 0.9 + extraRot;
-          mesh.rotation.x = Math.sin(p * Math.PI) * 0.16;
-          group.position.y = 0;
+          // Integrate spin & float continuously so there is never a phase/angle jump on arrival or reverse scroll
+          const spinRate = 0.06 + (0.14 - 0.06) * arrivedMix + (isHoverActive ? 0.95 : 0);
+          spinAngle += dt * spinRate;
+          mesh.rotation.y = spinAngle + p * Math.PI * 0.9;
+          mesh.rotation.x = Math.sin(elapsed * 0.4) * 0.05 + Math.sin(p * Math.PI) * 0.16;
 
-          // Exact sequence lighting:
-          // - Top of page (idle): normal appearance (0.08 / 0.30 / 0.11)
-          // - First scroll through entire travel: FULL Hero hover glow (0.24 / 0.56 / 0.24)
-          // - Arrived (idle): calm, refined lit centerpiece (0.12 / 0.38 / 0.16)
-          // - Hovered (Hero or Agency Intro): FULL hover brilliance (0.26 / 0.58 / 0.26)
-          let targetEmissive = 0.08;
-          let targetAtmo = 0.3;
-          let targetHalo = 0.11;
+          const floatSpeed = 0.45 + (0.72 - 0.45) * arrivedMix;
+          const floatAmp = 0.02 + (0.055 - 0.02) * arrivedMix;
+          floatPhase += dt * floatSpeed;
+          group.position.y = Math.sin(floatPhase) * floatAmp;
+
+          // Living illumination blended smoothly across idle → travel → arrived
+          const travelMix = smootherstep(0, 0.06, p) * (1 - arrivedMix);
+          const breath = Math.sin(elapsed * 0.85);
+          let targetEmissive =
+            0.08 * (1 - arrivedMix) + (0.14 + breath * 0.03) * arrivedMix;
+          let targetAtmo =
+            0.3 * (1 - arrivedMix) + (0.4 + breath * 0.06) * arrivedMix;
+          let targetHalo =
+            0.11 * (1 - arrivedMix) + (0.17 + breath * 0.03) * arrivedMix;
+
+          if (travelMix > 0) {
+            targetEmissive = targetEmissive * (1 - travelMix) + 0.24 * travelMix;
+            targetAtmo = targetAtmo * (1 - travelMix) + 0.56 * travelMix;
+            targetHalo = targetHalo * (1 - travelMix) + 0.24 * travelMix;
+          }
 
           if (isHoverActive) {
             targetEmissive = 0.26;
             targetAtmo = 0.58;
             targetHalo = 0.26;
-          } else if (isTraveling) {
-            targetEmissive = 0.24;
-            targetAtmo = 0.56;
-            targetHalo = 0.24;
-          } else if (isArrived) {
-            targetEmissive = 0.12;
-            targetAtmo = 0.38;
-            targetHalo = 0.16;
           }
 
           mat.emissiveIntensity += (targetEmissive - mat.emissiveIntensity) * damp;
@@ -284,6 +298,7 @@ function BluePlanetJourney({ heroHoverRef }) {
           }
           const dt = Math.min(Math.max((now - lastTime) * 0.001, 0), 0.05);
           lastTime = now;
+          elapsed += dt;
           updatePositionAndRender(dt);
           rafId = window.requestAnimationFrame(tick);
         };
@@ -302,30 +317,54 @@ function BluePlanetJourney({ heroHoverRef }) {
           }
         };
 
+        let currentPixelRatio = getPixelRatio();
+        let measureRaf = null;
+        let contextLost = false;
+
         const handleResize = () => {
-          renderer?.setPixelRatio(getPixelRatio());
-          measure();
+          if (measureRaf !== null) return;
+          measureRaf = window.requestAnimationFrame(() => {
+            measureRaf = null;
+            if (disposed || contextLost) return;
+            const nextPr = getPixelRatio();
+            if (nextPr !== currentPixelRatio) {
+              currentPixelRatio = nextPr;
+              renderer?.setPixelRatio(nextPr);
+            }
+            measure();
+            startLoop();
+          });
+        };
+
+        const handleContextLost = (event) => {
+          event.preventDefault();
+          contextLost = true;
+          stopLoop();
+        };
+
+        const handleContextRestored = () => {
+          contextLost = false;
           startLoop();
         };
 
         const handleScrollWake = () => {
-          if (window.scrollY <= metrics.hideAfter && rafId === null) {
+          if (!contextLost && window.scrollY <= metrics.hideAfter && rafId === null) {
             startLoop();
           }
         };
 
         const handleVisibility = () => {
           isTabVisible = !document.hidden;
-          if (isTabVisible) startLoop();
+          if (isTabVisible && !contextLost) startLoop();
           else stopLoop();
         };
 
-        const resizeObserver =
-          typeof ResizeObserver !== "undefined" ? new ResizeObserver(handleResize) : null;
-        resizeObserver?.observe(document.body);
+        canvas.addEventListener("webglcontextlost", handleContextLost, false);
+        canvas.addEventListener("webglcontextrestored", handleContextRestored, false);
         window.addEventListener("scroll", handleScrollWake, { passive: true });
         window.addEventListener("resize", handleResize, { passive: true });
         window.addEventListener("load", handleResize, { once: true });
+        ScrollTrigger.addEventListener("refresh", handleResize);
         document.addEventListener("visibilitychange", handleVisibility);
 
         updatePositionAndRender(0.016);
@@ -333,14 +372,17 @@ function BluePlanetJourney({ heroHoverRef }) {
 
         cleanupFns.push(() => {
           window.clearTimeout(lateMeasureTimer);
+          if (measureRaf !== null) window.cancelAnimationFrame(measureRaf);
           stopLoop();
           introVisualEl?.removeEventListener("pointermove", handleIntroPointerMove);
           introVisualEl?.removeEventListener("pointerleave", handleIntroPointerLeave);
           if (introVisualEl) introVisualEl.style.cursor = "";
-          resizeObserver?.disconnect();
+          canvas.removeEventListener("webglcontextlost", handleContextLost, false);
+          canvas.removeEventListener("webglcontextrestored", handleContextRestored, false);
           window.removeEventListener("scroll", handleScrollWake);
           window.removeEventListener("resize", handleResize);
           window.removeEventListener("load", handleResize);
+          ScrollTrigger.removeEventListener("refresh", handleResize);
           document.removeEventListener("visibilitychange", handleVisibility);
           sphereGeo.dispose();
           atmoGeo.dispose();
@@ -360,20 +402,14 @@ function BluePlanetJourney({ heroHoverRef }) {
       }
     };
 
-    let idleHandle = null;
-    let timeoutHandle = null;
-    if (typeof window.requestIdleCallback === "function") {
-      idleHandle = window.requestIdleCallback(() => init(), { timeout: 280 });
-    } else {
-      timeoutHandle = window.setTimeout(() => init(), 70);
-    }
+    // Start on the next frame after first paint in lockstep with HeroPlanets3D
+    const startHandle = window.requestAnimationFrame(() => {
+      if (!disposed) init();
+    });
 
     return () => {
       disposed = true;
-      if (idleHandle !== null && typeof window.cancelIdleCallback === "function") {
-        window.cancelIdleCallback(idleHandle);
-      }
-      if (timeoutHandle !== null) window.clearTimeout(timeoutHandle);
+      window.cancelAnimationFrame(startHandle);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       cleanupFns.forEach((fn) => fn());
       cleanupFns = [];

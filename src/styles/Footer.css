@@ -3,9 +3,11 @@
   isolation: isolate;
   overflow: hidden;
   border-top: 1px solid var(--agency-border);
-  background:
-    radial-gradient(ellipse 60% 45% at 50% 0%, rgba(56, 104, 245, 0.08), transparent 68%),
-    linear-gradient(180deg, var(--agency-deep-space) 0%, #080d1f 100%);
+  background-color: var(--agency-deep-space);
+  background-image:
+    var(--agency-cosmic-stars),
+    var(--agency-cosmic-nebula),
+    var(--agency-cosmic-bg);
   color: var(--agency-muted);
 }
 

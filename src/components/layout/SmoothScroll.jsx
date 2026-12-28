@@ -89,6 +89,7 @@ function SmoothScroll() {
     }
 
     const frame = window.requestAnimationFrame(() => {
+      lenisRef.current?.resize();
       ScrollTrigger.refresh();
     });
 

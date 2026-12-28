@@ -336,37 +336,37 @@ function AgencyIntro({ planetJourneyActive = false }) {
           section.querySelectorAll(".agency-intro__capability"),
         );
         const orbits = Array.from(
-          section.querySelectorAll(".agency-intro__orbit"),
+          section.querySelectorAll(".agency-intro__connections"),
         );
         if (!labels.length) return undefined;
 
         if (isReduced) {
           gsap.set(labels, { opacity: 1, scale: 1, y: 0 });
-          gsap.set(orbits, { opacity: 1, scale: 1 });
+          gsap.set(orbits, { opacity: 1, scale: 1, rotation: 0 });
           return undefined;
         }
 
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: section,
-            start: "top 44%",
+            start: "top 46%",
             end: "top 4%",
-            scrub: 0.45,
+            scrub: 0.4,
           },
         });
 
         tl.fromTo(
           orbits,
-          { opacity: 0, scale: 0.86 },
-          { opacity: 1, scale: 1, duration: 0.42, stagger: 0.08, ease: "power2.out" },
+          { opacity: 0, scale: 0.88, rotation: -6 },
+          { opacity: 1, scale: 1, rotation: 0, duration: 0.48, ease: "power2.out" },
           0,
         );
 
         tl.fromTo(
           labels,
-          { opacity: 0, scale: 0.82, y: 14 },
-          { opacity: 1, scale: 1, y: 0, duration: 0.34, stagger: 0.13, ease: "power3.out" },
-          0.38,
+          { opacity: 0, scale: 0.84, y: 12 },
+          { opacity: 1, scale: 1, y: 0, duration: 0.34, stagger: 0.12, ease: "power3.out" },
+          0.32,
         );
 
         return undefined;
@@ -416,58 +416,75 @@ function AgencyIntro({ planetJourneyActive = false }) {
             >
               <defs>
                 <linearGradient
-                  id="agency-intro-energy"
-                  x1="20"
-                  y1="240"
-                  x2="460"
-                  y2="240"
+                  id="agency-intro-plane-a"
+                  x1="28"
+                  y1="120"
+                  x2="452"
+                  y2="360"
                   gradientUnits="userSpaceOnUse"
                 >
-                  <stop stopColor="#22d3ee" stopOpacity="0.18" />
-                  <stop offset="0.5" stopColor="#7c3aed" stopOpacity="0.58" />
-                  <stop offset="1" stopColor="#60a5fa" stopOpacity="0.28" />
+                  <stop stopColor="#35c9dc" stopOpacity="0.06" />
+                  <stop offset="0.28" stopColor="#35c9dc" stopOpacity="0.56" />
+                  <stop offset="0.55" stopColor="#3868f5" stopOpacity="0.34" />
+                  <stop offset="0.82" stopColor="#a855f7" stopOpacity="0.52" />
+                  <stop offset="1" stopColor="#9138e8" stopOpacity="0.08" />
                 </linearGradient>
                 <linearGradient
-                  id="agency-intro-plane-a"
-                  x1="36"
-                  y1="140"
-                  x2="444"
-                  y2="340"
+                  id="agency-intro-plane-b"
+                  x1="40"
+                  y1="340"
+                  x2="440"
+                  y2="140"
                   gradientUnits="userSpaceOnUse"
                 >
-                  <stop stopColor="#35c9dc" stopOpacity="0.46" />
-                  <stop offset="0.5" stopColor="#3868f5" stopOpacity="0.18" />
-                  <stop offset="1" stopColor="#9138e8" stopOpacity="0.42" />
+                  <stop stopColor="#9138e8" stopOpacity="0.08" />
+                  <stop offset="0.35" stopColor="#6d93ff" stopOpacity="0.42" />
+                  <stop offset="0.7" stopColor="#35c9dc" stopOpacity="0.32" />
+                  <stop offset="1" stopColor="#9138e8" stopOpacity="0.06" />
                 </linearGradient>
               </defs>
-              {/* Layered elliptical orbital planes matching the Hero's 3D planetary system */}
-              <ellipse
-                cx="240"
-                cy="240"
-                rx="206"
-                ry="108"
-                transform="rotate(-22 240 240)"
-                stroke="url(#agency-intro-plane-a)"
-                strokeWidth="1.2"
-                strokeDasharray="none"
-              />
-              <ellipse
-                cx="240"
-                cy="240"
-                rx="184"
-                ry="88"
-                transform="rotate(28 240 240)"
-                stroke="rgba(168, 85, 247, 0.34)"
-                strokeWidth="1"
-                strokeDasharray="4 7"
-              />
-              {/* Delicate trajectory lines & luminous anchor nodes connecting the 5 services */}
-              <path d="M240 240 240 42M240 240 436 128M240 240 436 352M240 240 240 438M240 240 44 240" />
-              <circle cx="240" cy="42" r="3.5" />
-              <circle cx="436" cy="128" r="3.5" />
-              <circle cx="436" cy="352" r="3.5" />
-              <circle cx="240" cy="438" r="3.5" />
-              <circle cx="44" cy="240" r="3.5" />
+              {/* Sweeping cinematic tilted planetary orbital planes */}
+              <g className="agency-intro__plane agency-intro__plane--a">
+                <ellipse
+                  cx="240"
+                  cy="240"
+                  rx="220"
+                  ry="96"
+                  transform="rotate(-18 240 240)"
+                  stroke="url(#agency-intro-plane-a)"
+                  strokeWidth="1.35"
+                  strokeDasharray="none"
+                />
+                <circle cx="96" cy="186" r="3.2" fill="#35c9dc" className="agency-intro__node" />
+                <circle cx="386" cy="166" r="3.6" fill="#60a5fa" className="agency-intro__node" />
+              </g>
+              <g className="agency-intro__plane agency-intro__plane--b">
+                <ellipse
+                  cx="240"
+                  cy="240"
+                  rx="196"
+                  ry="118"
+                  transform="rotate(24 240 240)"
+                  stroke="url(#agency-intro-plane-b)"
+                  strokeWidth="1.05"
+                  strokeDasharray="3 8"
+                />
+                <circle cx="408" cy="296" r="3" fill="#c084fc" className="agency-intro__node" />
+                <circle cx="144" cy="346" r="2.8" fill="#38bdf8" className="agency-intro__node" />
+              </g>
+              <g className="agency-intro__plane agency-intro__plane--c">
+                <ellipse
+                  cx="240"
+                  cy="240"
+                  rx="158"
+                  ry="62"
+                  transform="rotate(-18 240 240)"
+                  stroke="rgba(147, 197, 253, 0.28)"
+                  strokeWidth="0.95"
+                  strokeDasharray="none"
+                />
+                <circle cx="294" cy="126" r="2.6" fill="#a78bfa" className="agency-intro__node" />
+              </g>
             </svg>
 
             <div className="agency-intro__core">

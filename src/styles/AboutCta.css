@@ -4,12 +4,8 @@
   overflow: hidden;
   padding: clamp(5rem, 9vw, 7.75rem) 1rem clamp(3.75rem, 6vw, 5.25rem);
   color: var(--agency-text);
-  background: linear-gradient(
-    180deg,
-    var(--agency-navy) 0%,
-    var(--agency-midnight) 58%,
-    #0b0f22 100%
-  );
+  background-color: var(--agency-deep-space);
+  background-image: var(--agency-cosmic-bg);
 }
 
 .about-cta__backdrop {
@@ -24,9 +20,8 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 62% 52% at 72% 48%, rgba(56, 104, 245, 0.22), transparent 66%),
-    radial-gradient(ellipse 46% 38% at 22% 86%, rgba(53, 201, 220, 0.12), transparent 64%),
-    radial-gradient(ellipse 48% 42% at 84% 78%, rgba(145, 56, 232, 0.18), transparent 66%);
+    var(--agency-cosmic-stars),
+    var(--agency-cosmic-nebula);
 }
 
 .about-cta__horizon {

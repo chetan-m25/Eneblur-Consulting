@@ -4,12 +4,9 @@
   overflow: hidden;
   padding-block: clamp(3.75rem, 5.5vw, 5.25rem);
   color: var(--agency-text-dark);
-  background: linear-gradient(
-    160deg,
-    #f6f7fd 0%,
-    #eef1fc 52%,
-    #f3f1fb 100%
-  );
+  background: var(--agency-light-galaxy-bg);
+  border-top: 1px solid rgba(100, 160, 255, 0.22);
+  border-bottom: 1px solid rgba(145, 56, 232, 0.16);
 }
 
 .our-clients::before {
@@ -18,9 +15,10 @@
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 16% 24%, rgba(56, 104, 245, 0.08), transparent 44%),
-    radial-gradient(ellipse at 84% 72%, rgba(145, 56, 232, 0.08), transparent 46%),
-    radial-gradient(ellipse at 52% 10%, rgba(53, 201, 220, 0.07), transparent 38%);
+    var(--agency-light-galaxy-stars),
+    var(--agency-light-galaxy-nebula),
+    linear-gradient(180deg, rgba(16, 21, 43, 0.055) 0%, transparent 14%),
+    linear-gradient(0deg, rgba(16, 21, 43, 0.05) 0%, transparent 14%);
   content: "";
 }
 

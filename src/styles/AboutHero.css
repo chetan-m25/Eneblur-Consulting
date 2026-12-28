@@ -7,12 +7,8 @@
   align-items: center;
   padding: 6.5rem 1rem 4rem;
   color: var(--agency-text);
-  background: linear-gradient(
-    150deg,
-    var(--agency-midnight) 0%,
-    var(--agency-navy) 54%,
-    var(--agency-dark-surface) 100%
-  );
+  background-color: var(--agency-deep-space);
+  background-image: var(--agency-cosmic-bg);
 }
 
 .about-hero__ambient {
@@ -21,9 +17,8 @@
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 12% 20%, rgba(56, 104, 245, 0.16), transparent 46%),
-    radial-gradient(ellipse at 82% 48%, rgba(145, 56, 232, 0.16), transparent 48%),
-    radial-gradient(ellipse at 64% 16%, rgba(53, 201, 220, 0.12), transparent 38%);
+    var(--agency-cosmic-stars),
+    var(--agency-cosmic-nebula);
 }
 
 .about-hero__grid-lines {

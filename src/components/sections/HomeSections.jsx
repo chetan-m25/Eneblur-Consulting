@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -135,6 +135,21 @@ const services = [
 ];
 
 export function ServicesOverview() {
+  const [flippedIndex, setFlippedIndex] = useState(null);
+
+  const handleCardClick = (event, index) => {
+    // Allow Explore link clicks to navigate independently
+    if (event.target.closest("a")) return;
+    // Toggle tap-flip cleanly on touch/coarse-pointer devices without fighting desktop hover
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
+      return;
+    }
+    setFlippedIndex((current) => (current === index ? null : index));
+  };
+
   return (
     <RevealSection className="services-section" label="Services overview">
       <div className="home-section__inner">
@@ -151,32 +166,89 @@ export function ServicesOverview() {
           </p>
         </div>
         <div className="services-grid" aria-labelledby="services-heading">
-          {services.map(({ title, description, icon }, index) => (
-            <Link
-              to="/services"
-              className={`service-card service-card--${index + 1}`}
-              data-reveal
-              style={{ "--reveal-order": index }}
-              key={title}
-            >
-              <span className="service-card__topline">
-                <span className="service-card__icon">
-                  <Icon>{icon}</Icon>
-                </span>
-                <span className="service-card__index" aria-hidden="true">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-              </span>
-              <h3>{title}</h3>
-              <p>{description}</p>
-              <span className="service-card__link">
-                <span>Explore service</span>
-                <span className="service-card__arrow" aria-hidden="true">
-                  ↗
-                </span>
-              </span>
-            </Link>
-          ))}
+          {services.map(({ title, description, icon }, index) => {
+            const isFlipped = flippedIndex === index;
+            return (
+              <div
+                className="service-card-slot"
+                data-reveal
+                style={{ "--reveal-order": index }}
+                key={title}
+              >
+                <div
+                  className={`service-card service-card--${index + 1}${isFlipped ? " is-flipped" : ""}`}
+                  onClick={(event) => handleCardClick(event, index)}
+                >
+                  <div className="service-card__inner">
+                    {/* Front cover — light-galaxy card with subtle orbital motif */}
+                    <div className="service-card__face service-card__face--front">
+                      <svg
+                        className="service-card__motif"
+                        viewBox="0 0 220 220"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <ellipse
+                          cx="148"
+                          cy="142"
+                          rx="96"
+                          ry="44"
+                          transform={`rotate(${-18 + index * 14} 148 142)`}
+                          stroke="currentColor"
+                          strokeWidth="1"
+                          opacity="0.32"
+                        />
+                        <ellipse
+                          cx="148"
+                          cy="142"
+                          rx="66"
+                          ry="30"
+                          transform={`rotate(${24 - index * 12} 148 142)`}
+                          stroke="currentColor"
+                          strokeWidth="0.9"
+                          strokeDasharray="3 5"
+                          opacity="0.28"
+                        />
+                        <circle cx={196 - index * 8} cy={112 + index * 6} r="3" fill="currentColor" opacity="0.65" />
+                        <circle cx={88 + index * 10} cy={166 - index * 5} r="2.2" fill="currentColor" opacity="0.5" />
+                      </svg>
+                      <span className="service-card__topline">
+                        <span className="service-card__icon">
+                          <Icon>{icon}</Icon>
+                        </span>
+                        <span className="service-card__index" aria-hidden="true">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                      </span>
+                      <div className="service-card__front-body">
+                        <h3>{title}</h3>
+                        <span className="service-card__hint" aria-hidden="true">
+                          details <span>→</span>
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Back face — entire card clickable, navigates to /services */}
+                    <Link
+                      to="/services"
+                      className="service-card__face service-card__face--back"
+                      aria-label={`Explore ${title}`}
+                    >
+                      <span className="service-card__back-index" aria-hidden="true">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <h3>{title}</h3>
+                      <p>{description}</p>
+                      <span className="service-card__back-explore" aria-hidden="true">
+                        <span className="service-card__back-label">EXPLORE</span>
+                        <span className="service-card__back-arrow">↗</span>
+                      </span>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
         <div className="services-section__action" data-reveal>
           <Link to="/services" className="home-outline-cta">

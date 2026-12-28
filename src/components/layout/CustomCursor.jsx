@@ -32,6 +32,7 @@ function CustomCursor() {
     let ringY = -100;
     let ringScale = 1;
     let targetScale = 1;
+    let lastTarget = null;
 
     const updateVisibility = (visible) => {
       if (isVisible === visible) return;
@@ -100,16 +101,22 @@ function CustomCursor() {
       mouseX = event.clientX;
       mouseY = event.clientY;
 
+      // Update dot immediately on pointer event for lowest perceived tracking latency
+      dot.style.transform = `translate3d(${mouseX.toFixed(1)}px, ${mouseY.toFixed(1)}px, 0) translate(-50%, -50%)`;
+
       if (!isVisible) {
         ringX = mouseX;
         ringY = mouseY;
         updateVisibility(true);
       }
 
-      const overInteractive = Boolean(event.target?.closest?.(INTERACTIVE_SELECTOR));
-      if (overInteractive !== isHovering) {
-        isHovering = overInteractive;
-        syncTargetScale();
+      if (event.target !== lastTarget) {
+        lastTarget = event.target;
+        const overInteractive = Boolean(event.target?.closest?.(INTERACTIVE_SELECTOR));
+        if (overInteractive !== isHovering) {
+          isHovering = overInteractive;
+          syncTargetScale();
+        }
       }
 
       startLoop();

@@ -4,34 +4,82 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  contain: layout paint;
   color: var(--agency-text);
-  background: linear-gradient(
-    160deg,
-    #060917 0%,
-    #0b1026 48%,
-    #10152b 100%
-  );
+  background-color: var(--agency-deep-space);
+  background-image: var(--agency-cosmic-bg);
 }
 
-/* Single seamless full-bleed atmospheric lighting layer (zero oval/circle edges) */
+/* Full-bleed seamless deep-space galaxy atmosphere (zero hard circular edges) */
 .hero-pl__atmosphere {
   position: absolute;
-  inset: 0;
+  inset: -1px;
   z-index: -2;
+  overflow: hidden;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 68% 64% at 12% 18%, rgba(56, 104, 245, 0.16) 0%, rgba(30, 64, 175, 0.05) 45%, transparent 72%),
-    radial-gradient(ellipse 64% 62% at 50% 42%, rgba(53, 201, 220, 0.09) 0%, rgba(56, 104, 245, 0.04) 44%, transparent 70%),
-    radial-gradient(ellipse 70% 68% at 86% 68%, rgba(145, 56, 232, 0.17) 0%, rgba(56, 104, 245, 0.06) 46%, transparent 72%);
+    radial-gradient(ellipse 72% 66% at 14% 20%, rgba(56, 104, 245, 0.16) 0%, rgba(30, 64, 175, 0.06) 44%, transparent 74%),
+    radial-gradient(ellipse 62% 58% at 50% 44%, rgba(53, 201, 220, 0.09) 0%, rgba(56, 104, 245, 0.04) 44%, transparent 72%),
+    radial-gradient(ellipse 74% 68% at 86% 68%, rgba(145, 56, 232, 0.18) 0%, rgba(56, 104, 245, 0.06) 46%, transparent 74%);
 }
 
-/* Multi-depth star field strictly contained within the hero */
-.hero-pl__stars {
+/* Softly drifting layered nebula clouds (GPU transform/opacity only, zero blur filters) */
+.hero-pl__atmosphere::before,
+.hero-pl__atmosphere::after {
+  content: "";
+  position: absolute;
+  inset: -14%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.hero-pl__atmosphere::before {
+  background:
+    radial-gradient(ellipse 52% 46% at 24% 34%, rgba(56, 104, 245, 0.16) 0%, rgba(45, 64, 180, 0.06) 42%, transparent 72%),
+    radial-gradient(ellipse 46% 42% at 72% 28%, rgba(53, 201, 220, 0.11) 0%, rgba(56, 104, 245, 0.04) 44%, transparent 72%);
+  opacity: 0.78;
+  animation: hero-nebula-drift-a 34s ease-in-out infinite alternate;
+}
+
+.hero-pl__atmosphere::after {
+  background:
+    radial-gradient(ellipse 54% 48% at 74% 64%, rgba(145, 56, 232, 0.17) 0%, rgba(79, 70, 229, 0.06) 44%, transparent 72%),
+    radial-gradient(ellipse 44% 40% at 32% 76%, rgba(53, 201, 220, 0.09) 0%, rgba(30, 58, 138, 0.04) 42%, transparent 72%);
+  opacity: 0.72;
+  animation: hero-nebula-drift-b 42s ease-in-out infinite alternate;
+}
+
+@keyframes hero-nebula-drift-a {
+  0% {
+    transform: translate3d(-2.5%, -1.5%, 0) scale(1);
+    opacity: 0.68;
+  }
+  100% {
+    transform: translate3d(2.5%, 2%, 0) scale(1.04);
+    opacity: 0.9;
+  }
+}
+
+@keyframes hero-nebula-drift-b {
+  0% {
+    transform: translate3d(2%, 1.5%, 0) scale(1.03);
+    opacity: 0.62;
+  }
+  100% {
+    transform: translate3d(-2%, -2%, 0) scale(0.98);
+    opacity: 0.86;
+  }
+}
+
+/* Lightweight 2D canvas for moving starfield & occasional shooting stars */
+.hero-pl__galaxy-canvas {
   position: absolute;
   inset: 0;
   z-index: -1;
+  width: 100%;
+  height: 100%;
+  background: transparent;
   pointer-events: none;
+  display: block;
 }
 
 /* Contained static SVG trajectories — fades softly on ultra-wide screens */
@@ -75,14 +123,14 @@
   left: 8%;
   top: 66%;
   background: #7be8f6;
-  animation: hero-dot-blue 9s linear infinite;
+  animation: hero-dot-blue 24s linear infinite;
 }
 
 .hero-pl__arc-dot--violet {
   left: 10%;
   top: 30%;
   background: #c084fc;
-  animation: hero-dot-violet 11.5s linear infinite;
+  animation: hero-dot-violet 28s linear infinite;
 }
 
 @keyframes hero-dot-blue {
@@ -115,59 +163,18 @@
   }
 }
 
-.hero-pl.is-paused .hero-pl__stars--near,
+.hero-pl.is-paused .hero-pl__atmosphere::before,
+.hero-pl.is-paused .hero-pl__atmosphere::after,
 .hero-pl.is-paused .hero-pl__arc-dot,
 .hero-pl.is-paused .hero-pl__scroll-cue i {
   animation-play-state: paused;
 }
 
-.hero-pl__stars--mid {
-  opacity: 0.42;
-  background-image:
-    radial-gradient(1.4px 1.4px at 9% 54%, rgba(165, 222, 255, 0.82), transparent),
-    radial-gradient(1.2px 1.2px at 24% 22%, rgba(216, 180, 254, 0.72), transparent),
-    radial-gradient(1.5px 1.5px at 44% 66%, rgba(53, 201, 220, 0.78), transparent),
-    radial-gradient(1.2px 1.2px at 59% 34%, rgba(255, 255, 255, 0.72), transparent),
-    radial-gradient(1.4px 1.4px at 72% 84%, rgba(147, 197, 253, 0.78), transparent),
-    radial-gradient(1.2px 1.2px at 84% 18%, rgba(216, 180, 254, 0.75), transparent),
-    radial-gradient(1.5px 1.5px at 95% 58%, rgba(53, 201, 220, 0.8), transparent);
-  transform: translate3d(calc(var(--hx) * -10px), calc(var(--hy) * -8px), 0);
-  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.hero-pl__stars--far {
-  opacity: 0.48;
-  background-image:
-    radial-gradient(1.2px 1.2px at 6% 18%, rgba(206, 234, 255, 0.85), transparent),
-    radial-gradient(1px 1px at 14% 64%, rgba(196, 181, 253, 0.72), transparent),
-    radial-gradient(1.3px 1.3px at 26% 28%, rgba(255, 255, 255, 0.75), transparent),
-    radial-gradient(1px 1px at 38% 82%, rgba(53, 201, 220, 0.8), transparent),
-    radial-gradient(1.2px 1.2px at 49% 14%, rgba(206, 234, 255, 0.75), transparent),
-    radial-gradient(1px 1px at 62% 72%, rgba(255, 255, 255, 0.65), transparent),
-    radial-gradient(1.4px 1.4px at 74% 20%, rgba(182, 228, 255, 0.82), transparent),
-    radial-gradient(1px 1px at 86% 68%, rgba(196, 181, 253, 0.7), transparent),
-    radial-gradient(1.2px 1.2px at 94% 34%, rgba(255, 255, 255, 0.75), transparent),
-    radial-gradient(1px 1px at 19% 46%, rgba(53, 201, 220, 0.65), transparent);
-}
-
-.hero-pl__stars--near {
-  opacity: 0.36;
-  background-image:
-    radial-gradient(2px 2px at 12% 32%, rgba(143, 211, 255, 0.9), transparent),
-    radial-gradient(1.8px 1.8px at 34% 12%, rgba(255, 255, 255, 0.85), transparent),
-    radial-gradient(2px 2px at 54% 58%, rgba(168, 85, 247, 0.72), transparent),
-    radial-gradient(1.8px 1.8px at 80% 42%, rgba(53, 201, 220, 0.85), transparent),
-    radial-gradient(2px 2px at 91% 84%, rgba(182, 228, 255, 0.8), transparent);
-  animation: hero-dust-drift 22s ease-in-out infinite alternate;
-}
-
-@keyframes hero-dust-drift {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(-12px, 10px, 0);
+@media (max-width: 767px) {
+  .hero-pl__atmosphere::before,
+  .hero-pl__atmosphere::after {
+    opacity: 0.56;
+    animation-duration: 46s;
   }
 }
 
@@ -410,6 +417,7 @@
   display: block;
   width: 100%;
   height: 100%;
+  background: transparent;
 }
 
 /* Understated editorial hairline service labels (not dashboard badges) */
@@ -713,7 +721,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-pl__stars--near,
+  .hero-pl__atmosphere::before,
+  .hero-pl__atmosphere::after,
   .hero-pl__arc-dot,
   .hero-pl__kw--in,
   .hero-pl__kw--out,
@@ -721,12 +730,17 @@
     animation: none;
   }
 
+  .hero-pl__atmosphere::before,
+  .hero-pl__atmosphere::after {
+    will-change: auto;
+    transform: none;
+  }
+
   .hero-pl__arc-dots {
     display: none;
   }
 
-  .hero-pl__cosmic-paths,
-  .hero-pl__stars--mid {
+  .hero-pl__cosmic-paths {
     transform: none;
     transition: none;
   }

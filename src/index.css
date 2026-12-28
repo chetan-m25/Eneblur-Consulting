@@ -12,11 +12,15 @@
   --agency-navy: #171a35;
   --agency-dark-surface: #202344;
   --agency-cosmic-bg: linear-gradient(
-    160deg,
+    180deg,
     var(--agency-deep-space) 0%,
-    var(--agency-deep-navy) 50%,
-    var(--agency-midnight) 100%
+    var(--agency-deep-navy) 52%,
+    var(--agency-deep-space) 100%
   );
+  --agency-cosmic-nebula:
+    radial-gradient(ellipse 70% 64% at 14% 22%, rgba(56, 104, 245, 0.14) 0%, rgba(30, 64, 175, 0.05) 44%, transparent 74%),
+    radial-gradient(ellipse 60% 56% at 50% 46%, rgba(53, 201, 220, 0.08) 0%, rgba(56, 104, 245, 0.03) 44%, transparent 72%),
+    radial-gradient(ellipse 72% 66% at 86% 70%, rgba(145, 56, 232, 0.15) 0%, rgba(79, 70, 229, 0.05) 46%, transparent 74%);
   --agency-cosmic-stars:
     radial-gradient(1.2px 1.2px at 10% 20%, rgba(182, 228, 255, 0.55), transparent),
     radial-gradient(1px 1px at 26% 72%, rgba(196, 181, 253, 0.45), transparent),
@@ -24,6 +28,26 @@
     radial-gradient(1px 1px at 66% 64%, rgba(255, 255, 255, 0.4), transparent),
     radial-gradient(1.2px 1.2px at 84% 28%, rgba(182, 228, 255, 0.5), transparent),
     radial-gradient(1px 1px at 92% 78%, rgba(165, 180, 252, 0.45), transparent);
+  --agency-light-galaxy-bg: linear-gradient(
+    155deg,
+    #eaeefc 0%,
+    #f1edfa 48%,
+    #e4f1fb 100%
+  );
+  --agency-light-galaxy-nebula:
+    radial-gradient(ellipse 60% 56% at 12% 18%, rgba(56, 104, 245, 0.13) 0%, transparent 66%),
+    radial-gradient(ellipse 58% 54% at 88% 76%, rgba(145, 56, 232, 0.12) 0%, transparent 68%),
+    radial-gradient(ellipse 46% 42% at 62% 10%, rgba(53, 201, 220, 0.12) 0%, transparent 62%),
+    radial-gradient(ellipse 44% 40% at 32% 88%, rgba(76, 125, 255, 0.09) 0%, transparent 60%);
+  --agency-light-galaxy-stars:
+    radial-gradient(1.5px 1.5px at 8% 22%, rgba(56, 104, 245, 0.34), transparent),
+    radial-gradient(1.2px 1.2px at 19% 74%, rgba(145, 56, 232, 0.3), transparent),
+    radial-gradient(1.6px 1.6px at 33% 14%, rgba(53, 201, 220, 0.38), transparent),
+    radial-gradient(1.2px 1.2px at 47% 62%, rgba(56, 104, 245, 0.24), transparent),
+    radial-gradient(1.5px 1.5px at 64% 26%, rgba(145, 56, 232, 0.32), transparent),
+    radial-gradient(1.3px 1.3px at 78% 82%, rgba(53, 201, 220, 0.34), transparent),
+    radial-gradient(1.6px 1.6px at 91% 34%, rgba(56, 104, 245, 0.32), transparent),
+    radial-gradient(1.2px 1.2px at 56% 90%, rgba(145, 56, 232, 0.26), transparent);
   --agency-white: #f7f7ff;
   --agency-light-surface: #efedfa;
   --agency-blue: #3868f5;

@@ -254,11 +254,18 @@ function CtaSculpture3D() {
           pointerActive = false;
         };
 
+        let currentPixelRatio = getPixelRatio();
+        let contextLost = false;
+
         const handleResize = () => {
-          if (!renderer || !container) return;
+          if (!renderer || !container || contextLost) return;
           const w = Math.max(container.clientWidth, 1);
           const h = Math.max(container.clientHeight, 1);
-          renderer.setPixelRatio(getPixelRatio());
+          const nextPr = getPixelRatio();
+          if (nextPr !== currentPixelRatio) {
+            currentPixelRatio = nextPr;
+            renderer.setPixelRatio(nextPr);
+          }
           updateCameraFraming(w, h);
           renderer.setSize(w, h, false);
           if (motionQuery.matches) {
@@ -372,6 +379,19 @@ function CtaSculpture3D() {
           resizeObserver.observe(container);
         }
 
+        const handleContextLost = (event) => {
+          event.preventDefault();
+          contextLost = true;
+          stopLoop();
+        };
+
+        const handleContextRestored = () => {
+          contextLost = false;
+          startLoop();
+        };
+
+        canvas.addEventListener("webglcontextlost", handleContextLost, false);
+        canvas.addEventListener("webglcontextrestored", handleContextRestored, false);
         container.addEventListener("pointermove", handlePointerMove);
         container.addEventListener("pointerleave", handlePointerLeave);
         document.addEventListener("visibilitychange", handleVisibilityChange);
@@ -381,6 +401,8 @@ function CtaSculpture3D() {
 
         cleanupFns.push(() => {
           stopLoop();
+          canvas.removeEventListener("webglcontextlost", handleContextLost, false);
+          canvas.removeEventListener("webglcontextrestored", handleContextRestored, false);
           container.removeEventListener("pointermove", handlePointerMove);
           container.removeEventListener("pointerleave", handlePointerLeave);
           document.removeEventListener("visibilitychange", handleVisibilityChange);

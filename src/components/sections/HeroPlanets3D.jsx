@@ -6,25 +6,43 @@ import {
   createPlanetMaps,
 } from "./bluePlanetShared";
 
-// Light, natural Saturn-like champagne/peach translucent ring
+// Realistic multi-band Saturn-like planetary ring with Cassini & Encke divisions
 function createRingTexture(THREE, maxAniso) {
   const W = 512;
-  const H = 16;
+  const H = 32;
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext("2d");
 
   const grad = ctx.createLinearGradient(0, 0, W, 0);
-  grad.addColorStop(0, "rgba(255, 224, 186, 0)");
-  grad.addColorStop(0.16, "rgba(252, 212, 168, 0.42)");
-  grad.addColorStop(0.4, "rgba(255, 232, 204, 0.68)");
-  grad.addColorStop(0.55, "rgba(244, 196, 158, 0.24)");
-  grad.addColorStop(0.76, "rgba(255, 224, 188, 0.56)");
-  grad.addColorStop(0.92, "rgba(242, 198, 162, 0.28)");
-  grad.addColorStop(1, "rgba(255, 224, 186, 0)");
+  grad.addColorStop(0.0, "rgba(218, 192, 164, 0)");
+  grad.addColorStop(0.08, "rgba(212, 184, 152, 0.24)");
+  grad.addColorStop(0.18, "rgba(232, 204, 172, 0.58)");
+  grad.addColorStop(0.32, "rgba(245, 222, 194, 0.78)");
+  grad.addColorStop(0.44, "rgba(226, 194, 158, 0.62)");
+  grad.addColorStop(0.5, "rgba(182, 152, 124, 0.14)"); // Cassini Division
+  grad.addColorStop(0.56, "rgba(208, 178, 146, 0.22)");
+  grad.addColorStop(0.64, "rgba(238, 210, 178, 0.66)");
+  grad.addColorStop(0.76, "rgba(228, 196, 162, 0.52)");
+  grad.addColorStop(0.84, "rgba(196, 168, 138, 0.18)"); // subtle Encke gap
+  grad.addColorStop(0.9, "rgba(224, 194, 162, 0.42)");
+  grad.addColorStop(0.97, "rgba(206, 178, 148, 0.16)");
+  grad.addColorStop(1.0, "rgba(206, 178, 148, 0)");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
+
+  // Subtle concentric ringlet striations for natural planetary depth
+  for (let x = 0; x < W; x += 3) {
+    const ripple = (Math.sin(x * 0.29) + Math.sin(x * 0.71)) * 0.04;
+    if (ripple > 0) {
+      ctx.fillStyle = `rgba(255, 240, 220, ${ripple.toFixed(3)})`;
+      ctx.fillRect(x, 0, 1, H);
+    } else {
+      ctx.fillStyle = `rgba(74, 48, 30, ${(-ripple * 0.9).toFixed(3)})`;
+      ctx.fillRect(x, 0, 1, H);
+    }
+  }
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -33,22 +51,22 @@ function createRingTexture(THREE, maxAniso) {
   return tex;
 }
 
-// Six natural, dimensional planets representing Eneblur's complete digital services
+// Six realistic, dimensional planets forming a balanced miniature solar system
 const PLANET_CONFIGS = [
   BLUE_PLANET_CONFIG,
   {
     id: "mobile",
     kind: "ice",
-    radius: 0.56,
-    pos: [-1.86, -1.32, 0.72],
-    colors: ["#0d6f8b", "#22b6d4", "#5ad9eb", "#a7f0f9"],
-    rim: "#35c9dc",
-    bumpScale: 0.01,
-    roughness: 0.86,
-    rotSpeed: -0.2,
-    floatSpeed: 0.56,
-    floatAmp: 0.11,
-    driftAmp: 0.07,
+    radius: 0.65,
+    pos: [-2.02, -1.42, 0.66],
+    colors: ["#0c4f66", "#1d8ca8", "#56b8cf", "#a8dde8"],
+    rim: "#58cee2",
+    bumpScale: 0.015,
+    roughness: 0.68,
+    rotSpeed: -0.18,
+    floatSpeed: 0.52,
+    floatAmp: 0.1,
+    driftAmp: 0.06,
     orbitR: 0.07,
     phase: 1.4,
     seed: 22,
@@ -57,16 +75,16 @@ const PLANET_CONFIGS = [
   {
     id: "seo",
     kind: "earthlike",
-    radius: 0.54,
-    pos: [1.24, 1.66, -0.42],
-    colors: ["#0b634b", "#11a375", "#2ed49e", "#87f2cb"],
-    rim: "#34d399",
-    bumpScale: 0.01,
-    roughness: 0.88,
-    rotSpeed: 0.18,
-    floatSpeed: 0.52,
-    floatAmp: 0.11,
-    driftAmp: 0.07,
+    radius: 0.63,
+    pos: [1.34, 1.78, -0.4],
+    colors: ["#0e3d52", "#156958", "#2f9e73", "#6cb88f", "#b8d8cc"],
+    rim: "#4cc99c",
+    bumpScale: 0.018,
+    roughness: 0.74,
+    rotSpeed: 0.16,
+    floatSpeed: 0.48,
+    floatAmp: 0.1,
+    driftAmp: 0.06,
     orbitR: 0.08,
     phase: 2.6,
     seed: 33,
@@ -75,16 +93,16 @@ const PLANET_CONFIGS = [
   {
     id: "marketing",
     kind: "gas",
-    radius: 0.68,
-    pos: [2.12, 0.24, 0.42],
-    colors: ["#9e3a16", "#db6d2a", "#f59c4d", "#fcd29e"],
-    rim: "#fdba74",
-    bumpScale: 0.01,
-    roughness: 0.88,
-    rotSpeed: 0.15,
-    floatSpeed: 0.48,
-    floatAmp: 0.1,
-    driftAmp: 0.06,
+    radius: 0.78,
+    pos: [2.28, 0.24, 0.36],
+    colors: ["#7c341a", "#b8612b", "#dca067", "#f0d2b0"],
+    rim: "#e8b482",
+    bumpScale: 0.014,
+    roughness: 0.72,
+    rotSpeed: 0.14,
+    floatSpeed: 0.44,
+    floatAmp: 0.09,
+    driftAmp: 0.055,
     orbitR: 0.07,
     phase: 3.7,
     seed: 55,
@@ -92,18 +110,18 @@ const PLANET_CONFIGS = [
   },
   {
     id: "social",
-    kind: "gas",
-    radius: 0.52,
-    pos: [-1.78, 1.42, -0.2],
-    colors: ["#9f1239", "#e11d48", "#fb7185", "#fecdd3"],
-    rim: "#fb7185",
-    bumpScale: 0.01,
-    roughness: 0.88,
-    rotSpeed: -0.17,
-    floatSpeed: 0.54,
-    floatAmp: 0.11,
-    driftAmp: 0.07,
-    orbitR: 0.08,
+    kind: "rocky",
+    radius: 0.6,
+    pos: [-1.92, 1.54, -0.2],
+    colors: ["#5c1f2e", "#9e3545", "#cf6470", "#ebb0b5"],
+    rim: "#e07b86",
+    bumpScale: 0.02,
+    roughness: 0.78,
+    rotSpeed: -0.16,
+    floatSpeed: 0.5,
+    floatAmp: 0.1,
+    driftAmp: 0.06,
+    orbitR: 0.075,
     phase: 4.8,
     seed: 66,
     ring: false,
@@ -111,29 +129,21 @@ const PLANET_CONFIGS = [
   {
     id: "design",
     kind: "gas",
-    radius: 0.78,
-    pos: [1.06, -1.68, -0.18],
-    colors: ["#4e1f9c", "#8338e0", "#ab60f8", "#d6a4ff"],
-    rim: "#c084fc",
-    bumpScale: 0.01,
-    roughness: 0.88,
-    rotSpeed: -0.14,
-    floatSpeed: 0.44,
-    floatAmp: 0.1,
-    driftAmp: 0.06,
+    radius: 0.88,
+    pos: [1.14, -1.82, -0.18],
+    colors: ["#351f6e", "#5c3ca8", "#8f6fd4", "#cab8f0"],
+    rim: "#a78be8",
+    bumpScale: 0.014,
+    roughness: 0.7,
+    rotSpeed: -0.13,
+    floatSpeed: 0.42,
+    floatAmp: 0.09,
+    driftAmp: 0.055,
     orbitR: 0.06,
     phase: 5.7,
     seed: 44,
     ring: false,
   },
-];
-
-const PAIR_INDICES = [
-  [0, 1],
-  [0, 2],
-  [0, 3],
-  [0, 4],
-  [0, 5],
 ];
 
 function HeroPlanets3D({
@@ -178,7 +188,7 @@ function HeroPlanets3D({
 
         const camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 80);
 
-        const fitRadius = 2.95;
+        const fitRadius = 3.28;
         let baseCameraZ = 9.2;
 
         const updateCameraFraming = (w, h) => {
@@ -201,6 +211,7 @@ function HeroPlanets3D({
           alpha: true,
           powerPreference: "high-performance",
         });
+        renderer.autoClear = false;
         renderer.setPixelRatio(getPixelRatio());
         renderer.setSize(width, height, false);
         renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -236,9 +247,15 @@ function HeroPlanets3D({
         const root = new THREE.Group();
         scene.add(root);
 
-        const sphereGeo = new THREE.SphereGeometry(1, 32, 24);
-        const atmoGeo = new THREE.SphereGeometry(1.015, 22, 16);
-        const haloGeo = new THREE.SphereGeometry(1.09, 22, 16);
+        // Separate background scene rendered first so original translucent blue/cyan/violet
+        // orbits always stay strictly behind every planet sphere with zero color darkening.
+        const orbitScene = new THREE.Scene();
+        const orbitRoot = new THREE.Group();
+        orbitScene.add(orbitRoot);
+
+        const sphereGeo = new THREE.SphereGeometry(1, 42, 32);
+        const atmoGeo = new THREE.SphereGeometry(1.016, 26, 20);
+        const haloGeo = new THREE.SphereGeometry(1.095, 24, 18);
         geometries.push(sphereGeo, atmoGeo, haloGeo);
 
         const hitMeshes = [];
@@ -254,16 +271,16 @@ function HeroPlanets3D({
           if (map) textures.push(map);
           if (bumpMap) textures.push(bumpMap);
 
-          // Satin-gloss dimensional surface with natural specular highlight & soft shadow
+          // Realistic celestial surface with natural diffuse lighting & subtle atmosphere
           const mat = new THREE.MeshStandardMaterial({
             map,
             emissiveMap: map,
             emissive: new THREE.Color(cfg.rim),
-            emissiveIntensity: isAnchor ? 0.08 : 0.055,
+            emissiveIntensity: isAnchor ? 0.065 : 0.04,
             bumpMap,
-            bumpScale: 0.005,
-            roughness: isAnchor ? 0.36 : 0.42,
-            metalness: 0.08,
+            bumpScale: cfg.bumpScale ?? 0.014,
+            roughness: cfg.roughness ?? 0.72,
+            metalness: 0.02,
             colorWrite: !isExternalAnchor,
             depthWrite: !isExternalAnchor,
           });
@@ -271,6 +288,7 @@ function HeroPlanets3D({
 
           const mesh = new THREE.Mesh(sphereGeo, mat);
           mesh.scale.setScalar(cfg.radius);
+          mesh.renderOrder = 0;
           mesh.userData.planetId = cfg.id;
           group.add(mesh);
           hitMeshes.push(mesh);
@@ -280,6 +298,7 @@ function HeroPlanets3D({
           materials.push(atmoMat);
           const atmoMesh = new THREE.Mesh(atmoGeo, atmoMat);
           atmoMesh.scale.setScalar(cfg.radius);
+          atmoMesh.renderOrder = 3;
           atmoMesh.visible = !isExternalAnchor;
           group.add(atmoMesh);
 
@@ -288,6 +307,7 @@ function HeroPlanets3D({
           materials.push(haloMat);
           const haloMesh = new THREE.Mesh(haloGeo, haloMat);
           haloMesh.scale.setScalar(cfg.radius);
+          haloMesh.renderOrder = 1;
           haloMesh.visible = !isExternalAnchor;
           group.add(haloMesh);
 
@@ -320,6 +340,7 @@ function HeroPlanets3D({
             });
             materials.push(ringMat);
             ringMesh = new THREE.Mesh(ringGeo, ringMat);
+            ringMesh.renderOrder = 2;
             ringMesh.rotation.set(1.2, 0.36, -0.2);
             group.add(ringMesh);
           }
@@ -328,47 +349,16 @@ function HeroPlanets3D({
           return { cfg, group, mesh, mat, atmoMat, haloMat, ringMesh, scale: 1, extraRot: 0 };
         });
 
-        // Ultra-subtle connecting vectors between planets
-        const linePositions = new Float32Array(PAIR_INDICES.length * 6);
-        const lineGeo = new THREE.BufferGeometry();
-        lineGeo.setAttribute(
-          "position",
-          new THREE.BufferAttribute(linePositions, 3),
-        );
-        geometries.push(lineGeo);
-        const lineMat = new THREE.LineBasicMaterial({
-          color: 0x7ea6ff,
-          transparent: true,
-          opacity: 0.24,
-        });
-        materials.push(lineMat);
-        const connectingLines = new THREE.LineSegments(lineGeo, lineMat);
-        root.add(connectingLines);
-
-        // Crisp traveling signal dots
-        const pulseGeo = new THREE.SphereGeometry(0.036, 10, 8);
-        geometries.push(pulseGeo);
-        const pulseMat = new THREE.MeshBasicMaterial({
-          color: 0xe6f8ff,
-          transparent: true,
-          opacity: 0.9,
-        });
-        materials.push(pulseMat);
-        const pulses = PAIR_INDICES.map(([a, b], i) => {
-          const mesh = new THREE.Mesh(pulseGeo, pulseMat);
-          root.add(mesh);
-          return { mesh, a, b, speed: 0.2 + i * 0.04, offset: i * 0.25 };
-        });
-
         // Sharp sparse multi-depth stars
         const isMobile = window.innerWidth < 768;
 
-        // Delicate tilted elliptical orbital rings & luminous satellites
+        // Delicate tilted elliptical celestial orbits rendered behind all planets
         const orbitConfigs = isMobile
-          ? [{ rx: 1.96, ry: 1.02, rotX: 0.56, rotY: 0.2, rotZ: -0.22, color: 0x6ea8ff, opacity: 0.14 }]
+          ? [{ rx: 2.16, ry: 1.12, rotX: 0.56, rotY: 0.2, rotZ: -0.22, color: 0x6ea8ff, opacity: 0.14 }]
           : [
-              { rx: 2.02, ry: 1.08, rotX: 0.54, rotY: 0.18, rotZ: -0.24, color: 0x6ea8ff, opacity: 0.15 },
-              { rx: 2.74, ry: 1.48, rotX: 0.36, rotY: -0.28, rotZ: 0.32, color: 0xa78bfa, opacity: 0.11 },
+              { rx: 2.16, ry: 1.14, rotX: 0.54, rotY: 0.18, rotZ: -0.24, color: 0x6ea8ff, opacity: 0.15 },
+              { rx: 2.86, ry: 1.54, rotX: 0.36, rotY: -0.28, rotZ: 0.32, color: 0xa78bfa, opacity: 0.11 },
+              { rx: 3.16, ry: 1.72, rotX: 0.44, rotY: 0.12, rotZ: -0.1, color: 0x67e8f9, opacity: 0.075 },
             ];
 
         const satGeo = new THREE.SphereGeometry(0.032, 10, 8);
@@ -392,7 +382,7 @@ function HeroPlanets3D({
           pivot.position.set(-0.1, 0.04, 0.14);
           pivot.rotation.set(oc.rotX, oc.rotY, oc.rotZ);
           pivot.add(new THREE.LineLoop(ringGeo, ringMat));
-          root.add(pivot);
+          orbitRoot.add(pivot);
 
           return { pivot, rx: oc.rx, ry: oc.ry };
         });
@@ -443,8 +433,8 @@ function HeroPlanets3D({
           return pts;
         };
 
-        const farStars = createStars(isMobile ? 32 : 68, 10, 6.8, -5.5, -2.2, 0.025, 0.46);
-        const nearStars = createStars(isMobile ? 12 : 24, 7.2, 5.2, 0.6, 2.2, 0.032, 0.54);
+        const farStars = createStars(isMobile ? 24 : 52, 10, 6.8, -5.5, -2.2, 0.024, 0.42);
+        const nearStars = createStars(isMobile ? 9 : 18, 7.2, 5.2, 0.6, 2.2, 0.03, 0.48);
 
         const raycaster = new THREE.Raycaster();
         const pointerNdc = new THREE.Vector2(99, 99);
@@ -500,14 +490,29 @@ function HeroPlanets3D({
           onHoverChange?.(nextId);
         };
 
+        let currentPixelRatio = getPixelRatio();
+        let contextLost = false;
+
+        const renderComposite = () => {
+          orbitRoot.rotation.copy(root.rotation);
+          renderer.clear();
+          renderer.render(orbitScene, camera);
+          renderer.clearDepth();
+          renderer.render(scene, camera);
+        };
+
         const handleResize = () => {
-          if (!renderer || !container) return;
+          if (!renderer || !container || contextLost) return;
           const w = Math.max(container.clientWidth, 1);
           const h = Math.max(container.clientHeight, 1);
-          renderer.setPixelRatio(getPixelRatio());
+          const nextPr = getPixelRatio();
+          if (nextPr !== currentPixelRatio) {
+            currentPixelRatio = nextPr;
+            renderer.setPixelRatio(nextPr);
+          }
           updateCameraFraming(w, h);
           renderer.setSize(w, h, false);
-          if (motionQuery.matches) renderer.render(scene, camera);
+          if (motionQuery.matches) renderComposite();
         };
 
         const renderFrame = (t, dt) => {
@@ -582,31 +587,28 @@ function HeroPlanets3D({
             );
           });
 
-          const attr = lineGeo.attributes.position;
-          PAIR_INDICES.forEach(([a, b], i) => {
-            const pa = planets[a].group.position;
-            const pb = planets[b].group.position;
-            attr.setXYZ(i * 2 + 0, pa.x, pa.y, pa.z);
-            attr.setXYZ(i * 2 + 1, pb.x, pb.y, pb.z);
-          });
-          attr.needsUpdate = true;
+          // Forward radial zoom-through-space depth stars (+Z drift toward camera)
+          const advancePointsZ = (pts, speed, zMin, zMax) => {
+            const attr = pts.geometry.attributes.position;
+            const arr = attr.array;
+            for (let i = 0; i < attr.count; i += 1) {
+              const iz = i * 3 + 2;
+              let z = arr[iz] + speed * dt;
+              if (z > zMax) z = zMin;
+              arr[iz] = z;
+            }
+            attr.needsUpdate = true;
+          };
 
-          lineMat.opacity = (activeHover ? 0.28 : 0.14) + Math.sin(t * 0.65) * 0.05;
+          advancePointsZ(farStars, 0.21, -5.5, -2.2);
+          farStars.position.x = smoothX * 0.06;
+          farStars.position.y = smoothY * 0.04;
+          farStars.material.opacity = 0.38 + Math.sin(t * 0.18) * 0.03;
 
-          pulses.forEach(({ mesh, a, b, speed, offset }) => {
-            const progress = (t * speed + offset) % 1;
-            mesh.position.lerpVectors(
-              planets[a].group.position,
-              planets[b].group.position,
-              progress,
-            );
-          });
-
-          farStars.rotation.y = t * 0.01 + smoothX * 0.025;
-          farStars.material.opacity = 0.42 + Math.sin(t * 0.5) * 0.06;
-          nearStars.rotation.y = t * 0.02 + smoothX * 0.06;
-          nearStars.position.y = -smoothY * 0.1;
-          nearStars.material.opacity = 0.5 + Math.cos(t * 0.7) * 0.08;
+          advancePointsZ(nearStars, 0.36, 0.6, 2.2);
+          nearStars.position.x = smoothX * 0.12;
+          nearStars.position.y = -smoothY * 0.08;
+          nearStars.material.opacity = 0.44 + Math.cos(t * 0.22) * 0.04;
 
           if (pendingRaycast) {
             pendingRaycast = false;
@@ -620,7 +622,7 @@ function HeroPlanets3D({
             }
           }
 
-          renderer.render(scene, camera);
+          renderComposite();
         };
 
         const stopLoop = () => {
@@ -684,6 +686,19 @@ function HeroPlanets3D({
           resizeObserver.observe(container);
         }
 
+        const handleContextLost = (event) => {
+          event.preventDefault();
+          contextLost = true;
+          stopLoop();
+        };
+
+        const handleContextRestored = () => {
+          contextLost = false;
+          startLoop();
+        };
+
+        canvas.addEventListener("webglcontextlost", handleContextLost, false);
+        canvas.addEventListener("webglcontextrestored", handleContextRestored, false);
         container.addEventListener("pointermove", handlePointerMove);
         container.addEventListener("pointerleave", handlePointerLeave);
         container.addEventListener("pointerdown", handlePointerDown);
@@ -694,6 +709,8 @@ function HeroPlanets3D({
 
         cleanupFns.push(() => {
           stopLoop();
+          canvas.removeEventListener("webglcontextlost", handleContextLost, false);
+          canvas.removeEventListener("webglcontextrestored", handleContextRestored, false);
           container.removeEventListener("pointermove", handlePointerMove);
           container.removeEventListener("pointerleave", handlePointerLeave);
           container.removeEventListener("pointerdown", handlePointerDown);
@@ -714,21 +731,15 @@ function HeroPlanets3D({
       }
     };
 
-    // Defer WebGL initialization past first paint so hero text & CTAs render instantly
-    let idleHandle = null;
-    let timeoutHandle = null;
-    if (typeof window.requestIdleCallback === "function") {
-      idleHandle = window.requestIdleCallback(() => init(), { timeout: 300 });
-    } else {
-      timeoutHandle = window.setTimeout(() => init(), 80);
-    }
+    // Start WebGL init on the next frame after first paint so hero text renders instantly
+    // without the noticeable 300ms idle-callback pop-in delay.
+    const startHandle = window.requestAnimationFrame(() => {
+      if (!disposed) init();
+    });
 
     return () => {
       disposed = true;
-      if (idleHandle !== null && typeof window.cancelIdleCallback === "function") {
-        window.cancelIdleCallback(idleHandle);
-      }
-      if (timeoutHandle !== null) window.clearTimeout(timeoutHandle);
+      window.cancelAnimationFrame(startHandle);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       resizeObserver?.disconnect();
       intersectionObserver?.disconnect();

@@ -1,15 +1,12 @@
 .who-we-are {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  overflow: clip;
   padding: clamp(4.75rem, 8.5vw, 7.5rem) 1rem;
   color: var(--agency-text-dark);
-  background: linear-gradient(
-    165deg,
-    #f7f8fe 0%,
-    #eff2fc 52%,
-    #f4f1fb 100%
-  );
+  background: var(--agency-light-galaxy-bg);
+  border-top: 1px solid rgba(100, 160, 255, 0.24);
+  border-bottom: 1px solid rgba(145, 56, 232, 0.16);
 }
 
 .who-we-are__ambient {
@@ -18,9 +15,10 @@
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 14% 28%, rgba(56, 104, 245, 0.1), transparent 46%),
-    radial-gradient(ellipse at 86% 68%, rgba(145, 56, 232, 0.09), transparent 48%),
-    radial-gradient(ellipse at 42% 84%, rgba(53, 201, 220, 0.08), transparent 42%);
+    var(--agency-light-galaxy-stars),
+    var(--agency-light-galaxy-nebula),
+    linear-gradient(180deg, rgba(16, 21, 43, 0.055) 0%, transparent 11%),
+    linear-gradient(0deg, rgba(16, 21, 43, 0.05) 0%, transparent 11%);
 }
 
 .who-we-are__inner {
@@ -318,11 +316,17 @@
 
   .who-we-are__inner {
     grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    align-items: start;
     gap: clamp(3rem, 5vw, 5.5rem);
   }
 
   .who-we-are__visual {
     order: 1;
+    position: sticky;
+    top: clamp(5.75rem, 10vh, 7.5rem);
+    min-height: calc(100svh - 10rem);
+    align-items: center;
+    justify-content: center;
   }
 
   .who-we-are__content {

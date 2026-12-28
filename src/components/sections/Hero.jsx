@@ -3,6 +3,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import "../../styles/Hero.css";
+import HeroGalaxyCanvas from "./HeroGalaxyCanvas";
 import HeroPlanets3D from "./HeroPlanets3D";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -126,8 +127,8 @@ function Hero({ hideAnchorPlanet = false, onPlanetHover }) {
 
         tl.fromTo(
           section.querySelector(".hero-pl__eyebrow"),
-          { y: 12, opacity: 0.2 },
-          { y: 0, opacity: 1, duration: 0.55 },
+          { y: 12 },
+          { y: 0, duration: 0.55 },
           0,
         )
           .fromTo(
@@ -144,15 +145,15 @@ function Hero({ hideAnchorPlanet = false, onPlanetHover }) {
           )
           .fromTo(
             section.querySelector(".hero-pl__description"),
-            { y: 14, opacity: 0.2 },
-            { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" },
-            0.28,
+            { y: 14 },
+            { y: 0, duration: 0.6, ease: "power3.out" },
+            0.22,
           )
           .fromTo(
             section.querySelector(".hero-pl__actions"),
-            { y: 12, opacity: 0.2 },
-            { y: 0, opacity: 1, duration: 0.55, ease: "power3.out" },
-            0.36,
+            { y: 12 },
+            { y: 0, duration: 0.55, ease: "power3.out" },
+            0.28,
           );
 
         const stage = section.querySelector(".hero-pl__stage");
@@ -208,11 +209,9 @@ function Hero({ hideAnchorPlanet = false, onPlanetHover }) {
       onPointerMove={handleHeroPointerMove}
       onPointerLeave={handleHeroPointerLeave}
     >
-      {/* Full-bleed seamless atmospheric background — zero clipped circular divs */}
+      {/* Full-bleed seamless deep-space galaxy atmosphere — zero clipped circular divs */}
       <div className="hero-pl__atmosphere" aria-hidden="true" />
-      <div className="hero-pl__stars hero-pl__stars--far" aria-hidden="true" />
-      <div className="hero-pl__stars hero-pl__stars--mid" aria-hidden="true" />
-      <div className="hero-pl__stars hero-pl__stars--near" aria-hidden="true" />
+      <HeroGalaxyCanvas />
 
       {/* Static, contained diagonal trajectories (zero per-frame SVG repaint) */}
       <svg

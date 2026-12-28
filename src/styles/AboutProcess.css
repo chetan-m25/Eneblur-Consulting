@@ -4,12 +4,9 @@
   overflow: hidden;
   padding: clamp(4.75rem, 8.5vw, 7.5rem) 1rem;
   color: var(--agency-text-dark);
-  background: linear-gradient(
-    165deg,
-    #f6f7fd 0%,
-    #eef1fc 52%,
-    #f3f1fb 100%
-  );
+  background: var(--agency-light-galaxy-bg);
+  border-top: 1px solid rgba(100, 160, 255, 0.22);
+  border-bottom: 1px solid rgba(145, 56, 232, 0.16);
 }
 
 .about-process__ambient {
@@ -18,9 +15,10 @@
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 18% 24%, rgba(56, 104, 245, 0.09), transparent 44%),
-    radial-gradient(ellipse at 52% 68%, rgba(53, 201, 220, 0.08), transparent 46%),
-    radial-gradient(ellipse at 86% 28%, rgba(145, 56, 232, 0.08), transparent 46%);
+    var(--agency-light-galaxy-stars),
+    var(--agency-light-galaxy-nebula),
+    linear-gradient(180deg, rgba(16, 21, 43, 0.055) 0%, transparent 11%),
+    linear-gradient(0deg, rgba(16, 21, 43, 0.05) 0%, transparent 11%);
 }
 
 .about-process__inner {
