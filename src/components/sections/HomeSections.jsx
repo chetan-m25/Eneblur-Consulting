@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -906,6 +907,12 @@ const strengths = [
 
 export function WhyChooseEneblur() {
   const sectionRef = useRef(null);
+  const listRef = useRef(null);
+  const previewRef = useRef(null);
+  const rafRef = useRef(null);
+  const pointerClientRef = useRef({ x: 0, y: 0, inside: false });
+  const posRef = useRef({ tx: 0, ty: 0, cx: 0, cy: 0, init: false });
+  const [activeIndex, setActiveIndex] = useState(null);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -983,8 +990,191 @@ export function WhyChooseEneblur() {
       section,
     );
 
-    return () => mm.revert();
+    const handleScrollDismiss = () => {
+      if (!pointerClientRef.current.inside || !listRef.current) return;
+      const rect = listRef.current.getBoundingClientRect();
+      const { x, y } = pointerClientRef.current;
+      if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) {
+        pointerClientRef.current.inside = false;
+        posRef.current.init = false;
+        setActiveIndex(null);
+      }
+    };
+
+    window.addEventListener("scroll", handleScrollDismiss, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", handleScrollDismiss);
+      mm.revert();
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+    };
   }, []);
+
+  const canHoverPreview = () =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const schedulePreviewMove = () => {
+    if (rafRef.current !== null) return;
+    let lastTime = null;
+
+    const step = (now) => {
+      const preview = previewRef.current;
+      if (!preview) {
+        rafRef.current = null;
+        return;
+      }
+      const dt = lastTime === null ? 0.016 : Math.min(Math.max((now - lastTime) * 0.001, 0), 0.05);
+      lastTime = now;
+      const p = posRef.current;
+      const damp = 1 - Math.exp(-15 * dt);
+      p.cx += (p.tx - p.cx) * damp;
+      p.cy += (p.ty - p.cy) * damp;
+
+      preview.style.transform = `translate3d(${p.cx.toFixed(1)}px, ${p.cy.toFixed(1)}px, 0) translate(-50%, -50%)`;
+
+      if (Math.abs(p.tx - p.cx) < 0.35 && Math.abs(p.ty - p.cy) < 0.35) {
+        p.cx = p.tx;
+        p.cy = p.ty;
+        preview.style.transform = `translate3d(${p.cx.toFixed(1)}px, ${p.cy.toFixed(1)}px, 0) translate(-50%, -50%)`;
+        rafRef.current = null;
+        return;
+      }
+
+      rafRef.current = window.requestAnimationFrame(step);
+    };
+
+    rafRef.current = window.requestAnimationFrame(step);
+  };
+
+  const resolveActiveRow = (clientY) => {
+    const list = listRef.current;
+    if (!list) return null;
+    const rows = Array.from(list.querySelectorAll(".why-feature-row"));
+    let closestIdx = 0;
+    let closestDist = Infinity;
+    for (let i = 0; i < rows.length; i += 1) {
+      const rect = rows[i].getBoundingClientRect();
+      if (clientY >= rect.top && clientY <= rect.bottom) {
+        return i;
+      }
+      const center = rect.top + rect.height * 0.5;
+      const dist = Math.abs(clientY - center);
+      if (dist < closestDist) {
+        closestDist = dist;
+        closestIdx = i;
+      }
+    }
+    return closestIdx;
+  };
+
+  const handleListPointerMove = (event) => {
+    if (event.pointerType !== "mouse" || !canHoverPreview()) return;
+    pointerClientRef.current = { x: event.clientX, y: event.clientY, inside: true };
+
+    const nextIdx = resolveActiveRow(event.clientY);
+    if (nextIdx !== null) {
+      setActiveIndex((prev) => (prev === nextIdx ? prev : nextIdx));
+    }
+
+    const previewEl = previewRef.current;
+    const halfW = (previewEl?.offsetWidth || 320) * 0.5;
+    const halfH = (previewEl?.offsetHeight || 216) * 0.5;
+    const pad = 16;
+
+    // Viewport-relative clamping keeps the fixed card completely inside screen & never clipped
+    const targetX = Math.max(halfW + pad, Math.min(window.innerWidth - halfW - pad, event.clientX));
+    const targetY = Math.max(halfH + pad, Math.min(window.innerHeight - halfH - pad, event.clientY));
+
+    const p = posRef.current;
+    p.tx = targetX;
+    p.ty = targetY;
+
+    if (!p.init) {
+      p.cx = targetX;
+      p.cy = targetY;
+      p.init = true;
+      if (previewEl) {
+        previewEl.style.transform = `translate3d(${targetX.toFixed(1)}px, ${targetY.toFixed(1)}px, 0) translate(-50%, -50%)`;
+      }
+      return;
+    }
+
+    schedulePreviewMove();
+  };
+
+  const handleListPointerLeave = (event) => {
+    if (event.pointerType !== "mouse") return;
+    pointerClientRef.current.inside = false;
+    setActiveIndex(null);
+    posRef.current.init = false;
+  };
+
+  const handleRowClick = (index) => {
+    if (canHoverPreview()) return;
+    setActiveIndex((prev) => (prev === index ? null : index));
+  };
+
+  const activeStrength = activeIndex !== null ? strengths[activeIndex] : null;
+
+  const previewPortal = (
+    <div
+      ref={previewRef}
+      className={`why-preview-card${activeStrength ? " is-visible" : ""}`}
+      aria-hidden="true"
+    >
+      <div className="why-preview-card__stack">
+        {strengths.map(({ number, title, icon }, idx) => (
+          <div
+            key={number}
+            className={`why-preview-card__slide why-preview-card__slide--${idx + 1}${
+              activeIndex === idx ? " is-active" : ""
+            }`}
+          >
+            <svg
+              className="why-preview-card__motif"
+              viewBox="0 0 140 140"
+              fill="none"
+              aria-hidden="true"
+            >
+              <ellipse
+                cx="102"
+                cy="96"
+                rx="58"
+                ry="26"
+                transform="rotate(-24 102 96)"
+                stroke="currentColor"
+                strokeWidth="1.1"
+                opacity="0.32"
+              />
+              <ellipse
+                cx="102"
+                cy="96"
+                rx="38"
+                ry="17"
+                transform="rotate(28 102 96)"
+                stroke="currentColor"
+                strokeWidth="0.95"
+                strokeDasharray="4 6"
+                opacity="0.26"
+              />
+              <circle cx="122" cy="72" r="3" fill="currentColor" opacity="0.65" />
+              <circle cx="72" cy="112" r="2.2" fill="currentColor" opacity="0.5" />
+            </svg>
+            <div className="why-preview-card__top">
+              <span className="why-preview-card__num">{number}</span>
+              <span className="why-preview-card__icon">{icon}</span>
+            </div>
+            <p className="why-preview-card__title">{title}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 
   return (
     <section
@@ -1018,9 +1208,18 @@ export function WhyChooseEneblur() {
             </span>
           </div>
         </div>
-        <ol className="why-feature-rows">
-          {strengths.map(({ number, title, description, icon }) => (
-            <li className="why-feature-row" key={number}>
+        <ol
+          ref={listRef}
+          className="why-feature-rows"
+          onPointerMove={handleListPointerMove}
+          onPointerLeave={handleListPointerLeave}
+        >
+          {strengths.map(({ number, title, description, icon }, index) => (
+            <li
+              className={`why-feature-row${activeIndex === index ? " is-active" : ""}`}
+              key={number}
+              onClick={() => handleRowClick(index)}
+            >
               <span className="why-feature-row__number">{number}</span>
               <div className="why-feature-row__copy">
                 <h3 className="why-feature-row__title">{title}</h3>
@@ -1033,6 +1232,9 @@ export function WhyChooseEneblur() {
           ))}
         </ol>
       </div>
+
+      {/* Render preview card in a body portal so it sits above SectionNav and never clips */}
+      {typeof document !== "undefined" && createPortal(previewPortal, document.body)}
     </section>
   );
 }

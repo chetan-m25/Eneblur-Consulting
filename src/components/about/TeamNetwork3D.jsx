@@ -414,6 +414,17 @@ function TeamNetwork3D() {
           resizeObserver.observe(container);
         }
 
+        const handleContextLost = (event) => {
+          event.preventDefault();
+          stopLoop();
+        };
+
+        const handleContextRestored = () => {
+          startLoop();
+        };
+
+        canvas.addEventListener("webglcontextlost", handleContextLost, false);
+        canvas.addEventListener("webglcontextrestored", handleContextRestored, false);
         container.addEventListener("pointermove", handlePointerMove);
         container.addEventListener("pointerleave", handlePointerLeave);
         document.addEventListener("visibilitychange", handleVisibilityChange);
@@ -423,6 +434,8 @@ function TeamNetwork3D() {
 
         cleanupFns.push(() => {
           stopLoop();
+          canvas.removeEventListener("webglcontextlost", handleContextLost, false);
+          canvas.removeEventListener("webglcontextrestored", handleContextRestored, false);
           container.removeEventListener("pointermove", handlePointerMove);
           container.removeEventListener("pointerleave", handlePointerLeave);
           document.removeEventListener("visibilitychange", handleVisibilityChange);

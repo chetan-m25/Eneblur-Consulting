@@ -12,6 +12,7 @@ import {
   WhyChooseEneblur,
 } from "../components/sections/HomeSections";
 import OurClients from "../components/sections/OurClients";
+import SectionNav from "../components/sections/SectionNav";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -87,6 +88,7 @@ function Home() {
       <WhyChooseEneblur />
       <OurClients />
       <FinalCallToAction />
+      <SectionNav />
     </>
   );
 }
