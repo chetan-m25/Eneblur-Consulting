@@ -685,8 +685,8 @@
 }
 
 .projects-section {
-  padding-top: clamp(4rem, 5.6vw, 5.5rem);
-  padding-bottom: clamp(4.75rem, 6.2vw, 6.5rem);
+  padding-top: clamp(3.75rem, 5vw, 4.75rem);
+  padding-bottom: clamp(4rem, 5.2vw, 5.25rem);
   background: var(--agency-light-galaxy-bg);
   border-top: 1px solid rgba(100, 160, 255, 0.22);
   border-bottom: 1px solid rgba(145, 56, 232, 0.16);

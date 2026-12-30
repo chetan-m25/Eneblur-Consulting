@@ -270,20 +270,6 @@ const projects = [
     url: "https://alorainstitute.com/",
   },
   {
-    title: "Global Educare Foundation",
-    category: "Education · PU & Degree College",
-    description: "A PU and degree college serving North Karnataka.",
-    image: "https://www.eneblur.com/images/web/global-educare-foundation.jpg",
-    url: "https://globaleducarefoundation.org/",
-  },
-  {
-    title: "Mahesh Pharma",
-    category: "Healthcare · Pharmaceuticals",
-    description: "A quality healthcare products supplier.",
-    image: "https://www.eneblur.com/images/web/mahesh-pharma.jpg",
-    url: "https://maheshpharma.in/",
-  },
-  {
     title: "Seacon Properties",
     category: "Real Estate · Construction",
     description: "A real estate and construction company in Hubli.",
@@ -291,20 +277,11 @@ const projects = [
     url: "https://seaconproperties.com/",
   },
   {
-    title: "Naptune Engineers",
-    category: "Engineering · Air Conditioning",
-    description:
-      "Efficient and reliable air conditioning solutions for every space.",
-    image: "https://www.eneblur.com/images/web/naptune.PNG",
-    url: "https://naptuneengineers.com/",
-  },
-  {
-    title: "Violin Shruthi",
-    category: "Music · Personal Portfolio",
-    description:
-      "A personal showcase of Carnatic music, tradition and artistic legacy.",
-    image: "https://www.eneblur.com/images/web/Violin-Shruthi-Frontend.jpeg",
-    url: "https://violinshruthi.com/",
+    title: "Global Educare Foundation",
+    category: "Education · PU & Degree College",
+    description: "A PU and degree college serving North Karnataka.",
+    image: "https://www.eneblur.com/images/web/global-educare-foundation.jpg",
+    url: "https://globaleducarefoundation.org/",
   },
 ];
 
@@ -407,7 +384,7 @@ export function FeaturedProjects() {
             </p>
           </div>
           <span className="projects-heading__index" aria-hidden="true">
-            SELECTED CLIENT WORK <span>01 — 06</span>
+            SELECTED CLIENT WORK <span>01 — 03</span>
           </span>
         </div>
         <div
